@@ -7,7 +7,7 @@ are vn-launcher's; the colour inside is finance's.
 
 The suite keeps one mark and changes one thing per application: the **inlay**, the
 colour that fills the facets. vn-launcher leaves it empty, vn-ranger fills it with
-ember, accounting fills it with cobalt. A new application gets the same crystal and a
+ember, accounting fills it with crimson. A new application gets the same crystal and a
 new inlay; it does not get a new shape, a rotation, an outline variant or a different
 gradient direction.
 
@@ -31,31 +31,37 @@ meeting cleanly instead of crossing. The inlay is one hexagon fill beneath the l
 so the ridges stay crisp and the facets read as one crystal rather than six coloured
 tiles.
 
-The inlay is a vertical gradient: `#7BA2FF` at the crown, `#1D4ED8` at 55%, `#16339E` at
-the base. The crown catches the light; the base sits deeper.
+The inlay is a vertical gradient in two red ranges, with the ridge drawn in a second red
+so the facets stay legible at small sizes:
 
-## The cobalt
+- **light backgrounds** — `#F87171` at the crown, `#EF4444` at 55%, `#DC2626` at the
+  base; ridge `#450A0A`;
+- **dark backgrounds and the application tile** — `#B91C1C` at the crown, `#991B1B` at
+  55%, `#7F1D1D` at the base; ridge `#FCA5A5`.
 
-Cobalt is the window's own accent, not a colour invented for a picture. The middle stop
-of the inlay **is** `theme::accent` in `crates/ui/src/theme.rs` (`#1D4ED8`), and the
-highlight is that file's dark-mode accent (`#7BA2FF`). The mark and the interface are
-therefore the same colour by construction: changing one and not the other is a diff
-somebody sees.
+## The crimson
+
+Red is the window's own accent, not a colour invented for a picture. It comes from the
+suite's `CRIMSON` accent family: `theme::accent` is `#B91C1C` in the light theme and
+`#F87171` in the dark theme. The mark and the interface use the same red family, so
+changing one and not the other is a diff somebody sees.
 
 | Token | Value | Use |
 |---|---|---|
-| Cobalt highlight | `#7BA2FF` | Top of the inlay gradient; links on dark |
-| Cobalt | `#1D4ED8` | The window's accent; the suite colour for this application |
-| Cobalt deep | `#16339E` | Bottom of the inlay gradient |
-| Ink | `#0B0D10` | Linework on light; the application tile |
-| Paper | `#FFFFFF` | Linework on dark |
+| Red highlight | `#F87171` | Top of the light-background gradient |
+| Red bright | `#EF4444` | 55% stop of the light-background gradient |
+| Red deep | `#DC2626` | Base of the light-background gradient |
+| Crimson | `#B91C1C` | Top of the dark/app gradient; the light-theme accent |
+| Crimson mid | `#991B1B` | 55% stop of the dark/app gradient |
+| Crimson deep | `#7F1D1D` | Base of the dark/app gradient |
+| Ridge on light | `#450A0A` | Linework on light backgrounds |
+| Ridge on dark | `#FCA5A5` | Linework on dark backgrounds and the application tile |
+| Ink | `#0B0D10` | The application tile |
 | Muted | `#9AA1AC` | Secondary text on ink, never the mark |
 
-Blue was chosen because it is what the application already is: the panel this window was
-ported from was blue, `docs/UI.md` defines one accent and everything interactive in the
-window uses it, and blue reads as a ledger without reading as alarm. The suite's rule is
-one colour per application, and finance's colour was decided by the interface before
-there was a mark to hold it.
+The ridge is deliberately a different red in each range, never white: the old white
+ridges flattened the facets on a dark tile, while a light-red or oxblood ridge keeps a
+contrast step across the whole gradient.
 
 ## Contrast
 
@@ -64,21 +70,22 @@ uses:
 
 | Pair | Ratio | Verdict |
 |---|---:|---|
-| White `#FFFFFF` on cobalt `#1D4ED8` | 6.70:1 | AA for normal text |
-| Cobalt on paper | 6.70:1 | AA for normal text |
-| Cobalt highlight `#7BA2FF` on ink | 7.83:1 | AA for normal text |
-| White on cobalt deep `#16339E` | 10.49:1 | AA for normal text |
-| Cobalt on ink `#0B0D10` | 2.90:1 | Non-text only: the inlay against the tile |
-| Ink on cobalt | 2.90:1 | Non-text only |
-| Cobalt highlight on cobalt | 2.70:1 | Never: two stops of one gradient, not a pair |
+| Ridge on light `#450A0A` on red highlight `#F87171` | 5.84:1 | Non-text, clears 3:1 |
+| Ridge on light on red bright `#EF4444` | 4.29:1 | Non-text, clears 3:1 |
+| Ridge on light on red deep `#DC2626` | 3.34:1 | Non-text, clears 3:1 |
+| Ridge on dark `#FCA5A5` on crimson `#B91C1C` | 3.41:1 | Non-text, clears 3:1 |
+| Ridge on dark on crimson mid `#991B1B` | 4.38:1 | Non-text, clears 3:1 |
+| Ridge on dark on crimson deep `#7F1D1D` | 5.28:1 | Non-text, clears 3:1 |
+| Ridge on dark on ink `#0B0D10` | 10.25:1 | Non-text: the outline against the tile |
+| White `#FFFFFF` on crimson `#B91C1C` | 6.47:1 | AA for normal text |
+| White on red deep `#DC2626` | 4.83:1 | AA for normal text |
 
-**White on cobalt is the default for small labels.** That is the one place this mark
-behaves the other way round from ranger's: ink on ember is 6.36:1 and white on ember is
-only 3.06:1, so ranger puts ink on its colour; cobalt is deep enough that white clears
-AA and ink does not. A cobalt button or badge takes white text at any size, and never
-ink text at 13 px.
+Every ridge stop clears 3:1 against the inlay it crosses, in the range each variant
+uses. That is the reason for two red ranges: a single mid red would leave either the
+light or the dark ridge below that floor. White text on crimson remains the text pair;
+ink on crimson does not clear AA.
 
-Colour is identity, not status. The mark stays cobalt whether the quarter is settled or
+Colour is identity, not status. The mark stays crimson whether the quarter is settled or
 late. Findings have their own semantic colours (`ok`, `warn`, `danger` in
 `theme.rs`) and never recolour the mark.
 
@@ -103,22 +110,20 @@ In the window the mark is one square in the header, `theme::MARK` (26 points) fr
 | Bare mark (`accounting.svg`, `accounting-white.svg`) | 32 px | 12 mm |
 | Application tile (`accounting-app-*`) | 16 px | 6 mm |
 
-Ranger's bare mark is allowed down to 24 px. This one is not, and the reason is the
-colour rather than the geometry: a dark inlay under dark linework loses its hue sooner
-than an orange one does, so at 24 px the crystal reads as a dark hexagonal blob with a
-hint of blue in it. At 32 px the facets still say *blue*. The tile has no such problem —
-the ink square gives the eye a solid silhouette at any size — which is why it is allowed
-down to 16 px.
+Ranger's bare mark is allowed down to 24 px. This one starts at 32 px because of the
+geometry: the thin bare strokes need more pixels to read cleanly. The application tile
+adds the ink square as a solid silhouette and uses the higher-contrast light-red ridge,
+so it is allowed down to 16 px.
 
 ## Which file to use
 
 | Family | For |
 |---|---|
-| `accounting.svg`, `accounting-<size>.png` | Light backgrounds. Ink linework, cobalt inlay, transparent elsewhere. |
-| `accounting-white.svg`, `accounting-white-<size>.png` | Dark backgrounds. White linework, cobalt inlay, transparent elsewhere. |
-| `accounting-app.svg`, `accounting-app-<size>.png` | An application icon: the mark on the suite's ink tile, with white ridges. |
+| `accounting.svg`, `accounting-<size>.png` | Light backgrounds. Deep-red linework, red inlay, transparent elsewhere. |
+| `accounting-white.svg`, `accounting-white-<size>.png` | Dark backgrounds. Light-red linework, crimson inlay, transparent elsewhere. |
+| `accounting-app.svg`, `accounting-app-<size>.png` | An application icon: the mark on the suite's ink tile, with light-red ridges. |
 | `accounting-app.rgba` | 64×64 unmultiplied RGBA of the tile, for packaging, a store listing or a shortcut. |
-| `accounting-white.rgba` | 64×64 unmultiplied RGBA of the bare white mark, for the tray icon. |
+| `accounting-white.rgba` | 64×64 unmultiplied RGBA of the dark-background mark, for the tray icon. |
 
 If a target takes raw bytes rather than a file, it gets one of the two `.rgba` files and
 not a PNG decoder: both are 16,384 bytes, exactly the three fields `egui::IconData` takes.
@@ -132,18 +137,18 @@ wherever the target accepts it.
 - Tile: 1024 × 1024, corner radius **308** (30.1%), fill `#0B0D10`.
 - Crystal: the same 24-unit geometry, scaled **22.73×** and translated **239.25 px**,
   so the visible mark is about 468 × 486 px and sits at the optical centre.
-- Ridges: white; inlay: cobalt.
+- Ridges: `#FCA5A5`; inlay: `#B91C1C` at the crown, `#991B1B` at 55%, `#7F1D1D` at the base.
 - The raw icon is 64 × 64 unmultiplied RGBA, 16,384 bytes.
 
-The tile is ink, not cobalt. An icon has to hold its own against whatever is behind it:
-a bare cobalt glyph sinks into a dark taskbar and a bare white one disappears on a light
-one, whereas an ink tile with a white crystal and a cobalt inlay reads on both.
+The tile is ink, not crimson. An icon has to hold its own against whatever is behind it:
+a bare red glyph sinks into a dark taskbar and a light-red one disappears on a light
+one, whereas an ink tile with a light-red crystal and a crimson inlay reads on both.
 
 **Where accounting itself uses which.** The application tile is the window icon
 (`apps/accounting/src/main.rs`) and the mark in the header (`crates/ui/src/brand.rs`), from one
 constant — `brand::TILE` — so the title bar and the window cannot disagree, and the
 interface does not swap artwork when the theme changes. Nothing in this application uses
-the bare mark: there is no tray icon yet, and a bare cobalt crystal at the window's only
+the bare mark: there is no tray icon yet, and a bare crimson crystal at the window's only
 mark position would read as a bullet rather than as a logo.
 
 ## Using it
@@ -154,7 +159,7 @@ mark position would read as a bullet rather than as a logo.
 - use the application tile for a taskbar, a window, a store listing or a favicon;
 - keep the clear space and the proportions;
 - pair the mark with the name in text when the mark is small;
-- use white on cobalt for small labels and buttons.
+- use white on crimson for small labels and buttons.
 
 **Do not**
 
@@ -162,7 +167,7 @@ mark position would read as a bullet rather than as a logo.
 - recolour the inlay, or change its gradient direction;
 - use the mark as a repeating pattern, a texture or a loading spinner;
 - put the bare mark on a busy photograph or a low-contrast background;
-- set ink text on cobalt below 24 px;
+- set ink text on crimson below 24 px;
 - use the mark to imply an audit, a filing or an approval it did not perform;
 - redraw the facets. The geometry is the suite identifier; a new application changes the
   inlay, not the crystal.

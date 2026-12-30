@@ -5,8 +5,8 @@
 
 [mark]
 name = "accounting"
-version = "1.0"
-date = "2026-11-01"
+version = "1.1"
+date = "2026-12-30"
 grid = 24
 stroke = 2.914
 facets = 6
@@ -14,19 +14,28 @@ viewbox = "0 0 24 24"
 geometry = "hexagon (12,2.8) (20.8,7.4) (20.8,16.6) (12,21.2) (3.2,16.6) (3.2,7.4); crown ridge (3.2,7.4)-(12,12)-(20.8,7.4); spine (12,2.8)-(12,21.2); girdle (12,15.4)-(3.2,16.6) and (12,15.4)-(20.8,16.6)"
 
 [palette]
-cobalt = "#1D4ED8"
-cobalt_highlight = "#7BA2FF"
-cobalt_deep = "#16339E"
+red_highlight = "#F87171"
+red_bright = "#EF4444"
+red_deep = "#DC2626"
+crimson = "#B91C1C"
+crimson_mid = "#991B1B"
+crimson_deep = "#7F1D1D"
+ridge_on_light = "#450A0A"
+ridge_on_dark = "#FCA5A5"
 ink = "#0B0D10"
 paper = "#FFFFFF"
 muted = "#9AA1AC"
 
 [contrast]
-white_on_cobalt = "6.70:1"
-cobalt_highlight_on_ink = "7.83:1"
-white_on_cobalt_deep = "10.49:1"
-cobalt_on_ink = "2.90:1 (non-text only)"
-cobalt_on_paper = "6.70:1"
+ridge_on_light_on_red_highlight = "5.84:1"
+ridge_on_light_on_red_bright = "4.29:1"
+ridge_on_light_on_red_deep = "3.34:1"
+ridge_on_dark_on_crimson = "3.41:1"
+ridge_on_dark_on_crimson_mid = "4.38:1"
+ridge_on_dark_on_crimson_deep = "5.28:1"
+ridge_on_dark_on_ink = "10.25:1"
+white_on_crimson = "6.47:1"
+white_on_red_deep = "4.83:1"
 
 [application_icon]
 tile_px = 1024
@@ -34,14 +43,14 @@ tile_radius_px = 308
 mark_scale = 22.73
 mark_translate_px = 239.25
 tile_fill = "#0B0D10"
-ridge = "#FFFFFF"
+ridge = "#FCA5A5"
 rgba_px = 64
 
 [suite]
 rule = "same crystal, one colour per application"
 vn-launcher = "no inlay"
 vn-ranger = "ember inlay"
-accounting = "cobalt inlay"
+accounting = "crimson inlay"
 
 [[file]]
 path = "contact-sheet.png"
@@ -50,8 +59,8 @@ format = "png"
 size = "1600x1000"
 background = "ink"
 purpose = "Design reference sheet: variants, sizes, palette and contrast."
-bytes = 112254
-sha256 = "3e723153ec0c823a2186040cad256a959774f5ae99d44b30592158a793183219"
+bytes = 147262
+sha256 = "1e5b1fa3c30622a5aba017b2ddddd6a206928a8dcc0bfd1115898e98b4844dc3"
 
 [[file]]
 path = "accounting-16.png"
@@ -59,9 +68,9 @@ variant = "light"
 format = "png"
 size = "16"
 background = "transparent"
-purpose = "Raster for light surfaces; ink linework, cobalt inlay."
-bytes = 616
-sha256 = "3fb4103b8671ec000bfd025d2e14dd2a3adfdb7e6fba5f797490a5548204e7aa"
+purpose = "Raster for light surfaces; deep-red linework, red inlay."
+bytes = 412
+sha256 = "dec883744e83cc1418ebf48c5997ccee6603fb3c70883f62487e4575f8ec8171"
 
 [[file]]
 path = "accounting-24.png"
@@ -69,9 +78,9 @@ variant = "light"
 format = "png"
 size = "24"
 background = "transparent"
-purpose = "Raster for light surfaces; ink linework, cobalt inlay."
-bytes = 1009
-sha256 = "909f83aecc90d530c3bee8f7887e3a98a0d0b91095c8217c49d5ad00169327d9"
+purpose = "Raster for light surfaces; deep-red linework, red inlay."
+bytes = 615
+sha256 = "a08ad51ee14cfcf3b08bd88ba239d3392b5ef7512c461608f2ba00b5be7ed8d8"
 
 [[file]]
 path = "accounting-32.png"
@@ -79,9 +88,9 @@ variant = "light"
 format = "png"
 size = "32"
 background = "transparent"
-purpose = "Raster for light surfaces; ink linework, cobalt inlay."
-bytes = 1360
-sha256 = "bf8180816c732b45405e0fd715cc1cd30eeac999cf07ebdde3ff3063732f0f8f"
+purpose = "Raster for light surfaces; deep-red linework, red inlay."
+bytes = 817
+sha256 = "cb6cd0d91721c654020acd81185bc07b3b3480daf4852795bf84f0b4b3531c41"
 
 [[file]]
 path = "accounting-48.png"
@@ -89,9 +98,9 @@ variant = "light"
 format = "png"
 size = "48"
 background = "transparent"
-purpose = "Raster for light surfaces; ink linework, cobalt inlay."
-bytes = 2036
-sha256 = "afb3cf981b18d9c56a6e0df830d26ab28cad04166c6b2202624cb25c9b8c64fd"
+purpose = "Raster for light surfaces; deep-red linework, red inlay."
+bytes = 1193
+sha256 = "3e581760bcaf1d4cedf8f87009518ca35060d9e557878ce473d130123cd7e076"
 
 [[file]]
 path = "accounting-64.png"
@@ -99,9 +108,9 @@ variant = "light"
 format = "png"
 size = "64"
 background = "transparent"
-purpose = "Raster for light surfaces; ink linework, cobalt inlay."
-bytes = 2711
-sha256 = "c382e6b62b2a4b603891469a8da32a8f8207a961a736e368a789c191b6f38ccc"
+purpose = "Raster for light surfaces; deep-red linework, red inlay."
+bytes = 1555
+sha256 = "1f7f5bd751e844b43a1616fd8d7118e9c6cf5c18a4b51a66acaa54f5dc49d6bd"
 
 [[file]]
 path = "accounting-128.png"
@@ -109,9 +118,9 @@ variant = "light"
 format = "png"
 size = "128"
 background = "transparent"
-purpose = "Raster for light surfaces; ink linework, cobalt inlay."
-bytes = 5865
-sha256 = "8bc7f5af245f46ab410805fc6ad8c102ef0eaa899e148d69641abaa9e5ad8594"
+purpose = "Raster for light surfaces; deep-red linework, red inlay."
+bytes = 3393
+sha256 = "c7694199c7c54b05f92a39097b6548e4b036e1cf55dd70d2f795bf3829b075a2"
 
 [[file]]
 path = "accounting-256.png"
@@ -119,9 +128,9 @@ variant = "light"
 format = "png"
 size = "256"
 background = "transparent"
-purpose = "Raster for light surfaces; ink linework, cobalt inlay."
-bytes = 11804
-sha256 = "7e73f4f5351be035437317904d20c001094d2ee83e79fddcc6255158ff3b950e"
+purpose = "Raster for light surfaces; deep-red linework, red inlay."
+bytes = 6583
+sha256 = "dbcfbd63c5be2a2c4b350197840b9903ff8596351be548c67df0700252699354"
 
 [[file]]
 path = "accounting-512.png"
@@ -129,9 +138,9 @@ variant = "light"
 format = "png"
 size = "512"
 background = "transparent"
-purpose = "Raster for light surfaces; ink linework, cobalt inlay."
-bytes = 24454
-sha256 = "17222edd75f9357b001ff00c4b36d8f24a9e7c4f458fa9a6a9a6d04509596d40"
+purpose = "Raster for light surfaces; deep-red linework, red inlay."
+bytes = 16778
+sha256 = "dcfc0ca88cadeb6c8a5e7cb310b23e6ae835b0323b800219cca46e522582a965"
 
 [[file]]
 path = "accounting-1024.png"
@@ -139,9 +148,9 @@ variant = "light"
 format = "png"
 size = "1024"
 background = "transparent"
-purpose = "Raster for light surfaces; ink linework, cobalt inlay."
-bytes = 55312
-sha256 = "83d5daf6df2da721fa6b77de7c0a385a746a5764c9025a467370adb41cbc7a25"
+purpose = "Raster for light surfaces; deep-red linework, red inlay."
+bytes = 43172
+sha256 = "d67909d7de033fcf76f2dbf54958b5b53642d9dab4431aca7bb22e106f5afeac"
 
 [[file]]
 path = "accounting-app-16.png"
@@ -149,9 +158,9 @@ variant = "app"
 format = "png"
 size = "16"
 background = "black tile"
-purpose = "Raster application icon; ink tile, white linework, cobalt inlay."
-bytes = 527
-sha256 = "a5f77f9d05f0685b6fd377c503fb7173297ad9a76553e5427feec31f2c9adbb9"
+purpose = "Raster application icon; ink tile, light-red linework, crimson inlay."
+bytes = 384
+sha256 = "be37d433295d2b225b48036fe442cd1095f16b6017925290beac3abf4653ebdf"
 
 [[file]]
 path = "accounting-app-24.png"
@@ -159,9 +168,9 @@ variant = "app"
 format = "png"
 size = "24"
 background = "black tile"
-purpose = "Raster application icon; ink tile, white linework, cobalt inlay."
-bytes = 823
-sha256 = "bf9a80cf1d81607f53a77e4c73de5c202e0338b445f242336472a68fa6a175f4"
+purpose = "Raster application icon; ink tile, light-red linework, crimson inlay."
+bytes = 584
+sha256 = "63c7d5b52ec51f927d80c3aa770c9e4a60876b60622d736540893b5261d83896"
 
 [[file]]
 path = "accounting-app-32.png"
@@ -169,9 +178,9 @@ variant = "app"
 format = "png"
 size = "32"
 background = "black tile"
-purpose = "Raster application icon; ink tile, white linework, cobalt inlay."
-bytes = 1067
-sha256 = "5ef7ee6e7646df088d81a67dfe53bceff8335ed4d3c2287d181c617c457d3786"
+purpose = "Raster application icon; ink tile, light-red linework, crimson inlay."
+bytes = 734
+sha256 = "41b47903332c9927ff83a4143a76dc52fe2becacc790764e226f9c557df2a861"
 
 [[file]]
 path = "accounting-app-48.png"
@@ -179,9 +188,9 @@ variant = "app"
 format = "png"
 size = "48"
 background = "black tile"
-purpose = "Raster application icon; ink tile, white linework, cobalt inlay."
-bytes = 1579
-sha256 = "6fcbdda96d9a4033a14d142e2bd971e8fe4d5e4f46456fe608f7ca62b10787da"
+purpose = "Raster application icon; ink tile, light-red linework, crimson inlay."
+bytes = 1120
+sha256 = "2113a40532938550bea03380756e5a07c0f649a5973480b89e83c5f16286ac5d"
 
 [[file]]
 path = "accounting-app-64.png"
@@ -189,9 +198,9 @@ variant = "app"
 format = "png"
 size = "64"
 background = "black tile"
-purpose = "Raster application icon; ink tile, white linework, cobalt inlay."
-bytes = 2175
-sha256 = "e1fbf4ef26398ae7fde9a6edd628c2ea26deab220a9c3b4fc1f084381d723063"
+purpose = "Raster application icon; ink tile, light-red linework, crimson inlay."
+bytes = 1453
+sha256 = "0e7bda570082f34d50c6ad33c59c7b912df596ca0abe0e4af1a281bb7b0cbaf3"
 
 [[file]]
 path = "accounting-app-128.png"
@@ -199,9 +208,9 @@ variant = "app"
 format = "png"
 size = "128"
 background = "black tile"
-purpose = "Raster application icon; ink tile, white linework, cobalt inlay."
-bytes = 4411
-sha256 = "957b7716c82a16abda0a8c4bf2dd2b140becd2bfa0f57855d85f1f3c85131255"
+purpose = "Raster application icon; ink tile, light-red linework, crimson inlay."
+bytes = 3193
+sha256 = "5233324d777d5c7150c9ad3f6e1bb09b2d40e1b438241b6b953e1470352d0488"
 
 [[file]]
 path = "accounting-app-256.png"
@@ -209,9 +218,9 @@ variant = "app"
 format = "png"
 size = "256"
 background = "black tile"
-purpose = "Raster application icon; ink tile, white linework, cobalt inlay."
-bytes = 9194
-sha256 = "978ae107157c94606b420e2b1b96c2f802c0d491905c91a843da0503682b21dc"
+purpose = "Raster application icon; ink tile, light-red linework, crimson inlay."
+bytes = 7512
+sha256 = "4742a495434de295d3ebd0d3123fb092bbbf1f41e6f08d6c7f24f15f83952c74"
 
 [[file]]
 path = "accounting-app-512.png"
@@ -219,9 +228,9 @@ variant = "app"
 format = "png"
 size = "512"
 background = "black tile"
-purpose = "Raster application icon; ink tile, white linework, cobalt inlay."
-bytes = 19404
-sha256 = "e5fc3e72a4332b16e1703e54c0185563fd2f7f32ec39a722c282f6fe07d13f6b"
+purpose = "Raster application icon; ink tile, light-red linework, crimson inlay."
+bytes = 18296
+sha256 = "29a2a410e28ebad68e6ddfb3135fd986cfa432ea888fb214be4f74ca67b4da96"
 
 [[file]]
 path = "accounting-app-1024.png"
@@ -229,9 +238,9 @@ variant = "app"
 format = "png"
 size = "1024"
 background = "black tile"
-purpose = "Raster application icon; ink tile, white linework, cobalt inlay."
-bytes = 41088
-sha256 = "805462fcdb3967773a2370fdc93c29f71e3cb698f9dfdac761c4eb1b63642ff6"
+purpose = "Raster application icon; ink tile, light-red linework, crimson inlay."
+bytes = 49166
+sha256 = "243e43961bca369456f85cb09c017a97b29334360156d8f04eb7a707814d6be1"
 
 [[file]]
 path = "accounting-app.rgba"
@@ -241,7 +250,7 @@ size = "any"
 background = "black tile"
 purpose = "Unmultiplied RGBA for egui::IconData (16,384 bytes)."
 bytes = 16384
-sha256 = "6082d240ac54f5178aed9d54f247d852363b711aacbaef043a7ac6e0f4bdb5b5"
+sha256 = "4cc0581efde528d4c8ee3108e97160a21f19b9648356e375b18adebebb54b137"
 
 [[file]]
 path = "accounting-app.svg"
@@ -249,9 +258,9 @@ variant = "app"
 format = "svg"
 size = "any"
 background = "black tile"
-purpose = "Application icon source; ink tile, white linework, cobalt inlay."
-bytes = 1011
-sha256 = "dedaf915fb2495bef267ea22fa381ce1880439fb512f2eee7d1dadc93a154359"
+purpose = "Application icon source; ink tile, light-red linework, crimson inlay."
+bytes = 1013
+sha256 = "119434c39f5c990c327574649285d4efd286f0160643ef88e109ce8111c58970"
 
 [[file]]
 path = "accounting-white.rgba"
@@ -261,7 +270,7 @@ size = "any"
 background = "transparent"
 purpose = "Unmultiplied RGBA for the tray icon: the bare crystal with no tile (16,384 bytes)."
 bytes = 16384
-sha256 = "8c18db23916beea0107704f9586e13f056b72699dd3f862c9c0650e8770bcb97"
+sha256 = "b89bbb5206d7c989a1ea8badaf81fcd48034ce8fd46bb691c28a660ab700ffa0"
 
 [[file]]
 path = "accounting-white-16.png"
@@ -269,9 +278,9 @@ variant = "dark"
 format = "png"
 size = "16"
 background = "transparent"
-purpose = "Raster for dark surfaces; white linework, cobalt inlay."
-bytes = 552
-sha256 = "be93137dd9102727ee72cfbb2acc829a2cba4d7e5baadb2353897eca5910a7d8"
+purpose = "Raster for dark surfaces; light-red linework, crimson inlay."
+bytes = 419
+sha256 = "ceeb19f2b508617cc4af2333c2c34c6477593b661e5b592117b84de45da71edf"
 
 [[file]]
 path = "accounting-white-24.png"
@@ -279,9 +288,9 @@ variant = "dark"
 format = "png"
 size = "24"
 background = "transparent"
-purpose = "Raster for dark surfaces; white linework, cobalt inlay."
-bytes = 857
-sha256 = "c15d9eccc0693d3b94a591b3d303f43f2b8f0cb99746d9bb6b6f4ec3ed28eb58"
+purpose = "Raster for dark surfaces; light-red linework, crimson inlay."
+bytes = 615
+sha256 = "53401e69106de56f237d93c9abf662ee066d63eeda16304061fabbbba392e901"
 
 [[file]]
 path = "accounting-white-32.png"
@@ -289,9 +298,9 @@ variant = "dark"
 format = "png"
 size = "32"
 background = "transparent"
-purpose = "Raster for dark surfaces; white linework, cobalt inlay."
-bytes = 1122
-sha256 = "ab3d6964da1da3374726ecacf6e059262f190e50b3ce1c2426004b0f93c69f73"
+purpose = "Raster for dark surfaces; light-red linework, crimson inlay."
+bytes = 794
+sha256 = "4098f88ab7de0a890aa5710d3a85126e82e8babee36a60e6ff70f4905651d3f0"
 
 [[file]]
 path = "accounting-white-48.png"
@@ -299,9 +308,9 @@ variant = "dark"
 format = "png"
 size = "48"
 background = "transparent"
-purpose = "Raster for dark surfaces; white linework, cobalt inlay."
-bytes = 1699
-sha256 = "e02317753e79d68c5f4c3612591a4baadd4694e9286c63b71be5739202971517"
+purpose = "Raster for dark surfaces; light-red linework, crimson inlay."
+bytes = 1166
+sha256 = "5ae55c9f1142470b0e5744fb30aee2a8dd69cb37e0f5a9380e0585f5e1311f47"
 
 [[file]]
 path = "accounting-white-64.png"
@@ -309,9 +318,9 @@ variant = "dark"
 format = "png"
 size = "64"
 background = "transparent"
-purpose = "Raster for dark surfaces; white linework, cobalt inlay."
-bytes = 2301
-sha256 = "d72b6db0cd0c2da7c99c7d365876e409a2b7ebd0037aefed39bff1083ead1a94"
+purpose = "Raster for dark surfaces; light-red linework, crimson inlay."
+bytes = 1497
+sha256 = "db5370acfef6fb0d1e1c04961c54f9bead57258543ceb0d722308a877cd4b4d5"
 
 [[file]]
 path = "accounting-white-128.png"
@@ -319,9 +328,9 @@ variant = "dark"
 format = "png"
 size = "128"
 background = "transparent"
-purpose = "Raster for dark surfaces; white linework, cobalt inlay."
-bytes = 4801
-sha256 = "30f02145b51901c3804a6c1cdc1d002ea07c0f9c9b8c5b19ba133661f2b9a587"
+purpose = "Raster for dark surfaces; light-red linework, crimson inlay."
+bytes = 3310
+sha256 = "29d31d1a241ae6ca4814315c323d00f521ad53d383c44a348e57e56bd5913212"
 
 [[file]]
 path = "accounting-white-256.png"
@@ -329,9 +338,9 @@ variant = "dark"
 format = "png"
 size = "256"
 background = "transparent"
-purpose = "Raster for dark surfaces; white linework, cobalt inlay."
-bytes = 9686
-sha256 = "78663e3ca932f20dbb76454d5a5bae0c26b4ea0c7895f28afcdc1b71f1668627"
+purpose = "Raster for dark surfaces; light-red linework, crimson inlay."
+bytes = 6444
+sha256 = "e20b0feb3df9a0b59a799575f2163fd2a7abc76d03b6d40158e2c52e76af1ac7"
 
 [[file]]
 path = "accounting-white-512.png"
@@ -339,9 +348,9 @@ variant = "dark"
 format = "png"
 size = "512"
 background = "transparent"
-purpose = "Raster for dark surfaces; white linework, cobalt inlay."
-bytes = 19675
-sha256 = "1e5375fb0694ae0103249d5a2bc714a00b381125e78012bcbb449f0d10ca5ea0"
+purpose = "Raster for dark surfaces; light-red linework, crimson inlay."
+bytes = 16596
+sha256 = "7b3745577d98ae270ad6a737ba34848b349a916a926ab22e741261fa0289935b"
 
 [[file]]
 path = "accounting-white-1024.png"
@@ -349,9 +358,9 @@ variant = "dark"
 format = "png"
 size = "1024"
 background = "transparent"
-purpose = "Raster for dark surfaces; white linework, cobalt inlay."
-bytes = 44831
-sha256 = "11ff36c576e6a1a04a53d00c98090184dd4351ad9ea3f45094b9d7e8d0da2c46"
+purpose = "Raster for dark surfaces; light-red linework, crimson inlay."
+bytes = 43201
+sha256 = "2e12e1e5b03caae6c6cdc4ff1a4aa46e95ad00a81ac174c38b725e42e46beb63"
 
 [[file]]
 path = "accounting-white.svg"
@@ -359,9 +368,9 @@ variant = "dark"
 format = "svg"
 size = "any"
 background = "transparent"
-purpose = "Primary vector for dark surfaces; white linework, cobalt inlay."
-bytes = 863
-sha256 = "248a156d2f2fad4fb97d070e30d22a946fe4ff59a75f5fd6fdb65c7b4f13b9dc"
+purpose = "Primary vector for dark surfaces; light-red linework, crimson inlay."
+bytes = 865
+sha256 = "c1fbfc05eccbd4f2097ac119d1a5e02de0324c2116229d5ec564a0f3bb92cee4"
 
 [[file]]
 path = "accounting.svg"
@@ -369,6 +378,6 @@ variant = "light"
 format = "svg"
 size = "any"
 background = "transparent"
-purpose = "Primary vector; ink linework, cobalt inlay."
-bytes = 863
-sha256 = "481d753238ead2164dd7cf3d873f582a18f8999d259b8fd5d4875757819a5e5e"
+purpose = "Primary vector; deep-red linework, red inlay."
+bytes = 865
+sha256 = "7b456a2f110b2359024e034e4bbbae48136f25143526aac60345d9d1f321c784"

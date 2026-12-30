@@ -215,108 +215,121 @@ pub fn show(ctx: &egui::Context, form: &mut Form) -> Option<Action> {
             return;
         }
 
-        // --- what the document said -------------------------------------------
-        if let Some(draft) = &form.draft {
-            let tone = if draft.problems.is_empty() {
-                Tone::Ok
-            } else {
-                Tone::Warn
-            };
-            widgets::accented_card(ui, tone, |ui| {
-                ui.label(
-                    egui::RichText::new(format!(
-                        "{} · {} · {}",
-                        draft.kind.clone().unwrap_or_else(|| "documento".to_owned()),
-                        draft.number.clone().unwrap_or_else(|| "sem número".to_owned()),
-                        draft.date.clone().unwrap_or_else(|| "sem data".to_owned())
-                    ))
-                    .size(theme::BODY)
-                    .strong(),
-                );
-                if let Some(file) = &form.document_file {
-                    widgets::caption(ui, &format!("arquivado no cofre como {file}"));
-                }
-                // What the document said about IVA, and the ground it gave. A person
-                // who cannot see "não sujeito" here cannot tell it from "isento pelo
-                // art. 53.º", and the two are different enquadramentos.
-                let treatment = treatment_hint(
-                    &form.client_country,
-                    percent_bp(&form.iva_rate),
-                    draft.iva_reason.as_deref(),
-                );
-                widgets::caption(
-                    ui,
-                    &match treatment {
-                        Some(treatment) => {
-                            format!("tratamento de IVA: {}", treatment.label())
-                        }
-                        None => "tratamento de IVA por decidir: o documento não diz o motivo".to_owned(),
-                    },
-                );
-                if let Some(reason) = &draft.iva_reason {
-                    widgets::caption(ui, &format!("o documento diz: {reason}"));
-                }
-            });
-            if !draft.problems.is_empty() {
-                ui.add_space(8.0);
-                widgets::notes(ui, Tone::Warn, &draft.problems);
-            }
-            if !draft.checks.is_empty() {
-                ui.add_space(8.0);
-                widgets::card(ui, |ui| {
-                    widgets::micro_label(ui, "a conta do documento", theme::palette(ui.ctx()).text_3);
-                    for check in &draft.checks {
-                        ui.horizontal_wrapped(|ui| {
-                            widgets::badge(
-                                ui,
-                                if check.ok { "confere" } else { "não confere" },
-                                if check.ok { Tone::Ok } else { Tone::Danger },
-                            );
-                            ui.label(
-                                egui::RichText::new(&check.label)
-                                    .size(theme::BODY_SMALL)
-                                    .color(theme::palette(ui.ctx()).text_2),
-                            );
-                        });
-                        widgets::caption(ui, &check.detail);
-                    }
-                });
-            }
-        }
-
-        // --- what will be registered ------------------------------------------
-        ui.add_space(12.0);
-        widgets::micro_label(ui, "o que vai ser registado", palette.text_3);
-        ui.add_space(6.0);
-        egui::Grid::new("receipt-fields")
-            .num_columns(2)
-            .spacing([16.0, 8.0])
+        // The confirmation is taller than a short window. Keep the title and the action
+        // row in place and let everything between them scroll: before this, on a
+        // 900-point window the last fields and "Registar no livro" were painted below
+        // the screen with no way to reach them.
+        let body_height = (ctx.content_rect().height() - 320.0).clamp(180.0, 560.0);
+        egui::ScrollArea::vertical()
+            .id_salt("receipt-form-body")
+            .max_height(body_height)
+            .auto_shrink([false, true])
             .show(ui, |ui| {
-                form_field(ui, "Número", &mut form.number, "FR 2026/1", 180.0);
-                form_field(ui, "Data de emissão", &mut form.date, "2026-03-15", 130.0);
-                form_field(
-                    ui,
-                    "Cliente",
-                    &mut form.client_name,
-                    "Empresa Exemplo, Lda.",
-                    320.0,
-                );
-                form_field(ui, "NIF do cliente", &mut form.client_nif, "501234560", 130.0);
-                form_field(ui, "País", &mut form.client_country, "PT", 60.0);
-                form_field(ui, "Descrição", &mut form.description, "Consultoria", 400.0);
-                form_field(ui, "Valor ilíquido", &mut form.base, "1 000,00 €", 140.0);
-                form_field(ui, "Taxa de IVA (%)", &mut form.iva_rate, "23", 70.0);
-                form_field(ui, "Retenção (%)", &mut form.retention_rate, "23", 70.0);
-            });
+                // --- what the document said -------------------------------------------
+                if let Some(draft) = &form.draft {
+                    let tone = if draft.problems.is_empty() {
+                        Tone::Ok
+                    } else {
+                        Tone::Warn
+                    };
+                    widgets::accented_card(ui, tone, |ui| {
+                        ui.label(
+                            egui::RichText::new(format!(
+                                "{} · {} · {}",
+                                draft.kind.clone().unwrap_or_else(|| "documento".to_owned()),
+                                draft.number.clone().unwrap_or_else(|| "sem número".to_owned()),
+                                draft.date.clone().unwrap_or_else(|| "sem data".to_owned())
+                            ))
+                            .size(theme::BODY)
+                            .strong(),
+                        );
+                        if let Some(file) = &form.document_file {
+                            widgets::caption(ui, &format!("arquivado no cofre como {file}"));
+                        }
+                        // What the document said about IVA, and the ground it gave. A person
+                        // who cannot see "não sujeito" here cannot tell it from "isento pelo
+                        // art. 53.º", and the two are different enquadramentos.
+                        let treatment = treatment_hint(
+                            &form.client_country,
+                            percent_bp(&form.iva_rate),
+                            draft.iva_reason.as_deref(),
+                        );
+                        widgets::caption(
+                            ui,
+                            &match treatment {
+                                Some(treatment) => {
+                                    format!("tratamento de IVA: {}", treatment.label())
+                                }
+                                None => {
+                                    "tratamento de IVA por decidir: o documento não diz o motivo".to_owned()
+                                }
+                            },
+                        );
+                        if let Some(reason) = &draft.iva_reason {
+                            widgets::caption(ui, &format!("o documento diz: {reason}"));
+                        }
+                    });
+                    if !draft.problems.is_empty() {
+                        ui.add_space(8.0);
+                        widgets::notes(ui, Tone::Warn, &draft.problems);
+                    }
+                    if !draft.checks.is_empty() {
+                        ui.add_space(8.0);
+                        widgets::card(ui, |ui| {
+                            widgets::micro_label(ui, "a conta do documento", theme::palette(ui.ctx()).text_3);
+                            for check in &draft.checks {
+                                ui.horizontal_wrapped(|ui| {
+                                    widgets::badge(
+                                        ui,
+                                        if check.ok { "confere" } else { "não confere" },
+                                        if check.ok { Tone::Ok } else { Tone::Danger },
+                                    );
+                                    ui.label(
+                                        egui::RichText::new(&check.label)
+                                            .size(theme::BODY_SMALL)
+                                            .color(theme::palette(ui.ctx()).text_2),
+                                    );
+                                });
+                                widgets::caption(ui, &check.detail);
+                            }
+                        });
+                    }
+                }
 
-        if !form.problems.is_empty() {
-            ui.add_space(8.0);
-            widgets::notes(ui, Tone::Danger, &form.problems);
-        }
-        if !form.warnings.is_empty() {
-            ui.add_space(8.0);
-            widgets::notes(ui, Tone::Warn, &form.warnings);
-        }
+                // --- what will be registered ------------------------------------------
+                ui.add_space(12.0);
+                widgets::micro_label(ui, "o que vai ser registado", palette.text_3);
+                ui.add_space(6.0);
+                egui::Grid::new("receipt-fields")
+                    .num_columns(2)
+                    .spacing([16.0, 8.0])
+                    .show(ui, |ui| {
+                        form_field(ui, "Número", &mut form.number, "FR 2026/1", 180.0);
+                        form_field(ui, "Data de emissão", &mut form.date, "2026-03-15", 130.0);
+                        form_field(
+                            ui,
+                            "Cliente",
+                            &mut form.client_name,
+                            "Empresa Exemplo, Lda.",
+                            320.0,
+                        );
+                        form_field(ui, "NIF do cliente", &mut form.client_nif, "501234560", 130.0);
+                        form_field(ui, "País", &mut form.client_country, "PT", 60.0);
+                        form_field(ui, "Descrição", &mut form.description, "Consultoria", 400.0);
+                        form_field(ui, "Valor ilíquido", &mut form.base, "1 000,00 €", 140.0);
+                        form_field(ui, "Taxa de IVA (%)", &mut form.iva_rate, "23", 70.0);
+                        form_field(ui, "Retenção (%)", &mut form.retention_rate, "23", 70.0);
+                    });
+
+                if !form.problems.is_empty() {
+                    ui.add_space(8.0);
+                    widgets::notes(ui, Tone::Danger, &form.problems);
+                }
+                if !form.warnings.is_empty() {
+                    ui.add_space(8.0);
+                    widgets::notes(ui, Tone::Warn, &form.warnings);
+                }
+            });
 
         ui.add_space(12.0);
         ui.horizontal(|ui| {
