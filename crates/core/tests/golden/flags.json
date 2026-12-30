@@ -113,7 +113,7 @@
           "code": "ART53_NO_TURNOVER_INPUT",
           "severity": "attention",
           "title": "Falta o volume de negócios do ano anterior",
-          "detail": "O enquadramento no regime especial de isenção do art. 53.º do CIVA depende do volume de negócios em território nacional do ano civil anterior. Enquanto esse valor não for indicado, a aplicação não avalia a isenção nem avisa quando o limite se aproxima. Regista-o com `vnfin init --turnover-ano-anterior <valor>` ou editando o perfil no cofre.",
+          "detail": "O enquadramento no regime especial de isenção do art. 53.º do CIVA depende do volume de negócios em território nacional do ano civil anterior. Enquanto esse valor não for indicado, a aplicação não avalia a isenção nem avisa quando o limite se aproxima. Regista-o com `accounting init --turnover-ano-anterior <valor>` ou editando o perfil no cofre.",
           "legalBasis": [
             "CIVA art. 53.º"
           ],
@@ -1297,7 +1297,7 @@
           "code": "ART53_NO_TURNOVER_INPUT",
           "severity": "attention",
           "title": "Falta o volume de negócios do ano anterior",
-          "detail": "O enquadramento no regime especial de isenção do art. 53.º do CIVA depende do volume de negócios em território nacional do ano civil anterior. Enquanto esse valor não for indicado, a aplicação não avalia a isenção nem avisa quando o limite se aproxima. Regista-o com `vnfin init --turnover-ano-anterior <valor>` ou editando o perfil no cofre.",
+          "detail": "O enquadramento no regime especial de isenção do art. 53.º do CIVA depende do volume de negócios em território nacional do ano civil anterior. Enquanto esse valor não for indicado, a aplicação não avalia a isenção nem avisa quando o limite se aproxima. Regista-o com `accounting init --turnover-ano-anterior <valor>` ou editando o perfil no cofre.",
           "legalBasis": [
             "CIVA art. 53.º"
           ],
@@ -1515,7 +1515,7 @@
           "code": "ART53_NO_TURNOVER_INPUT",
           "severity": "attention",
           "title": "Falta o volume de negócios do ano anterior",
-          "detail": "O enquadramento no regime especial de isenção do art. 53.º do CIVA depende do volume de negócios em território nacional do ano civil anterior. Enquanto esse valor não for indicado, a aplicação não avalia a isenção nem avisa quando o limite se aproxima. Regista-o com `vnfin init --turnover-ano-anterior <valor>` ou editando o perfil no cofre.",
+          "detail": "O enquadramento no regime especial de isenção do art. 53.º do CIVA depende do volume de negócios em território nacional do ano civil anterior. Enquanto esse valor não for indicado, a aplicação não avalia a isenção nem avisa quando o limite se aproxima. Regista-o com `accounting init --turnover-ano-anterior <valor>` ou editando o perfil no cofre.",
           "legalBasis": [
             "CIVA art. 53.º"
           ],
@@ -1715,7 +1715,7 @@
           "code": "ART53_NO_TURNOVER_INPUT",
           "severity": "attention",
           "title": "Falta o volume de negócios do ano anterior",
-          "detail": "O enquadramento no regime especial de isenção do art. 53.º do CIVA depende do volume de negócios em território nacional do ano civil anterior. Enquanto esse valor não for indicado, a aplicação não avalia a isenção nem avisa quando o limite se aproxima. Regista-o com `vnfin init --turnover-ano-anterior <valor>` ou editando o perfil no cofre.",
+          "detail": "O enquadramento no regime especial de isenção do art. 53.º do CIVA depende do volume de negócios em território nacional do ano civil anterior. Enquanto esse valor não for indicado, a aplicação não avalia a isenção nem avisa quando o limite se aproxima. Regista-o com `accounting init --turnover-ano-anterior <valor>` ou editando o perfil no cofre.",
           "legalBasis": [
             "CIVA art. 53.º"
           ],
@@ -1927,7 +1927,7 @@
           "code": "ART53_NO_TURNOVER_INPUT",
           "severity": "attention",
           "title": "Falta o volume de negócios do ano anterior",
-          "detail": "O enquadramento no regime especial de isenção do art. 53.º do CIVA depende do volume de negócios em território nacional do ano civil anterior. Enquanto esse valor não for indicado, a aplicação não avalia a isenção nem avisa quando o limite se aproxima. Regista-o com `vnfin init --turnover-ano-anterior <valor>` ou editando o perfil no cofre.",
+          "detail": "O enquadramento no regime especial de isenção do art. 53.º do CIVA depende do volume de negócios em território nacional do ano civil anterior. Enquanto esse valor não for indicado, a aplicação não avalia a isenção nem avisa quando o limite se aproxima. Regista-o com `accounting init --turnover-ano-anterior <valor>` ou editando o perfil no cofre.",
           "legalBasis": [
             "CIVA art. 53.º"
           ],
@@ -2356,7 +2356,7 @@
           "code": "ART53_NO_TURNOVER_INPUT",
           "severity": "attention",
           "title": "Falta o volume de negócios do ano anterior",
-          "detail": "O enquadramento no regime especial de isenção do art. 53.º do CIVA depende do volume de negócios em território nacional do ano civil anterior. Enquanto esse valor não for indicado, a aplicação não avalia a isenção nem avisa quando o limite se aproxima. Regista-o com `vnfin init --turnover-ano-anterior <valor>` ou editando o perfil no cofre.",
+          "detail": "O enquadramento no regime especial de isenção do art. 53.º do CIVA depende do volume de negócios em território nacional do ano civil anterior. Enquanto esse valor não for indicado, a aplicação não avalia a isenção nem avisa quando o limite se aproxima. Regista-o com `accounting init --turnover-ano-anterior <valor>` ou editando o perfil no cofre.",
           "legalBasis": [
             "CIVA art. 53.º"
           ],

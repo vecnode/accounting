@@ -11,10 +11,10 @@
 //! an identifier, and a column of it is aligned by its right edge rather than by a second
 //! font.
 
+use accounting_core::estimate::{Invoice, InvoiceStatus, VatTreatment, invoice_totals};
+use accounting_core::money::format_eur;
+use accounting_store::model::{DashboardModel, VaultEntry};
 use egui::Ui;
-use vnf_core::estimate::{Invoice, InvoiceStatus, VatTreatment, invoice_totals};
-use vnf_core::money::format_eur;
-use vnf_store::model::{DashboardModel, VaultEntry};
 
 use crate::pages::Action;
 use crate::theme;
@@ -287,7 +287,7 @@ fn status_pill(ui: &mut Ui, status: InvoiceStatus) {
 /// How the VAT was treated, in the words the invoice uses.
 fn vat_label(treatment: VatTreatment, rate_bp: i64) -> String {
     match treatment {
-        VatTreatment::IvaPt => format!("{} IVA", vnf_core::money::format_bp_as_percent(rate_bp)),
+        VatTreatment::IvaPt => format!("{} IVA", accounting_core::money::format_bp_as_percent(rate_bp)),
         VatTreatment::AutoliquidacaoUe => "autoliquidação".to_owned(),
         VatTreatment::IsentoArt53 => "isento art. 53.º".to_owned(),
         VatTreatment::NaoSujeito => "não sujeito".to_owned(),

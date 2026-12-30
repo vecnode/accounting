@@ -1,6 +1,6 @@
 # Third-party notices
 
-vn-finance is distributed under the GNU Affero General Public License, version 3
+accounting is distributed under the GNU Affero General Public License, version 3
 only (see `LICENSE`). It is built from the crates below, each under its own
 licence; this file is generated from `cargo metadata` by `cargo xtask notices`, and
 `cargo xtask ci` fails if it has drifted.
@@ -8,7 +8,7 @@ licence; this file is generated from `cargo metadata` by `cargo xtask notices`, 
 Nothing here is redistributed as source in this repository: they are dependencies
 fetched by Cargo at build time.
 
-410 crates.
+407 crates.
 
 | Crate | Version | Licence |
 | --- | --- | --- |
@@ -95,13 +95,10 @@ fetched by Cargo at build time.
 | `egui` | 0.37.0 | MIT OR Apache-2.0 |
 | `egui-wgpu` | 0.37.0 | MIT OR Apache-2.0 |
 | `egui-winit` | 0.37.0 | MIT OR Apache-2.0 |
-| `egui_extras` | 0.37.0 | MIT OR Apache-2.0 |
 | `egui_glow` | 0.37.0 | MIT OR Apache-2.0 |
 | `either` | 1.19.0 | MIT OR Apache-2.0 |
 | `emath` | 0.37.0 | MIT OR Apache-2.0 |
 | `endi` | 1.1.1 | MIT |
-| `enum-map` | 3.1.0 | MIT OR Apache-2.0 |
-| `enum-map-derive` | 1.0.1 | MIT OR Apache-2.0 |
 | `enumflags2` | 0.7.12 | MIT OR Apache-2.0 |
 | `enumflags2_derive` | 0.7.12 | MIT OR Apache-2.0 |
 | `epaint` | 0.37.0 | MIT OR Apache-2.0 |

@@ -13,8 +13,8 @@
 use std::error::Error;
 use std::path::{Path, PathBuf};
 
-use vnf_core::rules::{load_file, load_rule_pack};
-use vnf_core::sources::{Corpus, SourceState, check};
+use accounting_core::rules::{load_file, load_rule_pack};
+use accounting_core::sources::{Corpus, SourceState, check};
 
 /// The repository root, from this crate's own directory.
 fn repo_root() -> PathBuf {

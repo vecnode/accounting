@@ -9,7 +9,7 @@
 //! ([`crate::location::resolve_vault_location`]): a path given to this run wins over
 //! the environment, which wins over what sits beside the binary, which wins over what
 //! the binary carries. Every candidate is validated by
-//! [`vnf_core::rules::load_for_year`], so a pack from a folder is held to exactly the
+//! [`accounting_core::rules::load_for_year`], so a pack from a folder is held to exactly the
 //! standard of the shipped one.
 //!
 //! The resolver deliberately **never fails** on a bad candidate. A file the person
@@ -21,9 +21,9 @@
 
 use std::path::{Path, PathBuf};
 
+use accounting_core::rules::{PackChoice, PackError, load_for_year};
+use accounting_core::types::LoadedPack;
 use serde::{Deserialize, Serialize};
-use vnf_core::rules::{PackChoice, PackError, load_for_year};
-use vnf_core::types::LoadedPack;
 
 use crate::location::Env;
 
@@ -43,7 +43,10 @@ const REPO_PACK_DIR: &str = "assets";
 /// It is the development and power-user door, and the only one there is: this build
 /// has no command line, so a path has to arrive through the environment or sit in a
 /// folder the application already looks at.
-pub const PACK_ENV: &str = "VN_FINANCE_RULES";
+pub const PACK_ENV: &str = "ACCOUNTING_RULES";
+
+/// The pre-rename spelling of [`PACK_ENV`], still honoured so existing shortcuts work.
+pub const LEGACY_PACK_ENV: &str = "VN_FINANCE_RULES";
 
 /// The sub-folder the jurisdiction's packs live in.
 const JURISDICTION_DIR: &str = "pt";
@@ -54,7 +57,7 @@ const JURISDICTION_DIR: &str = "pt";
 pub enum PackOrigin {
     /// A path given to this run.
     Flag,
-    /// `VN_FINANCE_RULES`.
+    /// `ACCOUNTING_RULES`.
     Env,
     /// `rules/` in the folder the binary runs from — the release archive's layout.
     Beside,
@@ -108,7 +111,7 @@ pub struct PackSearch<'a> {
 /// The pack file a base path means, for a year.
 ///
 /// A base that names a `.json` file is taken as the pack itself — that is what
-/// `VN_FINANCE_RULES=C:\packs\2027.json` has to mean. Anything else is a folder
+/// `ACCOUNTING_RULES=C:\packs\2027.json` has to mean. Anything else is a folder
 /// holding `pt/`, so the same variable can point at a checkout's `assets/rules/`.
 fn candidate_path(base: &Path, year: i64) -> PathBuf {
     if base
@@ -145,7 +148,11 @@ pub fn pack_candidates(search: &PackSearch<'_>, year: i64) -> Vec<(PackOrigin, P
     if let Some(explicit) = search.explicit.filter(|path| !path.as_os_str().is_empty()) {
         candidates.push((PackOrigin::Flag, candidate_path(explicit, year)));
     }
-    if let Some(from_env) = search.env.non_blank(PACK_ENV) {
+    let from_env = search
+        .env
+        .non_blank(PACK_ENV)
+        .or_else(|| search.env.non_blank(LEGACY_PACK_ENV));
+    if let Some(from_env) = from_env {
         candidates.push((PackOrigin::Env, candidate_path(Path::new(from_env), year)));
     }
     if let Some(exe_dir) = search.exe_dir {
@@ -221,7 +228,7 @@ mod tests {
     /// file apart from the copy in the binary. The version is replaced by position, not
     /// by its current value, so a version bump cannot quietly disable the check.
     fn pack_text() -> Result<String, Problem> {
-        let text = vnf_core::rules::EMBEDDED_PACKS
+        let text = accounting_core::rules::EMBEDDED_PACKS
             .first()
             .map(|entry| entry.text)
             .ok_or("the binary carries no embedded pack")?;
@@ -330,10 +337,10 @@ mod tests {
 
     #[test]
     fn an_installed_binary_does_not_read_a_rules_folder_it_does_not_own() -> Result<(), Problem> {
-        // `…/vn-finance/rules` beside the executable is a candidate; `…/rules` two
+        // `…/accounting/rules` beside the executable is a candidate; `…/rules` two
         // levels above an installed executable is not, even when it exists.
         let dir = TempDir::new()?;
-        let app = dir.path().join("Programas").join("vn-finance");
+        let app = dir.path().join("Programas").join("accounting");
         fs::create_dir_all(&app)?;
         write_pack(&dir.path().join(PACK_DIR), 2026, &pack_text()?)?;
         let env = Env::for_test(&[], true);

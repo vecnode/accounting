@@ -11,10 +11,10 @@
 
 use std::path::{Path, PathBuf};
 
-use vnf_core::rules::load_embedded;
-use vnf_store::documents::DocumentMeta;
-use vnf_store::location::VaultLocationSource;
-use vnf_store::{ModelConfig, Vault, build_model};
+use accounting_core::rules::load_embedded;
+use accounting_store::documents::DocumentMeta;
+use accounting_store::location::VaultLocationSource;
+use accounting_store::{ModelConfig, Vault, build_model};
 
 type Problem = Box<dyn std::error::Error>;
 
@@ -128,10 +128,10 @@ fn the_reference_vault_builds_a_model() -> Result<(), Problem> {
             version: env!("CARGO_PKG_VERSION").to_owned(),
             runtime: "teste".to_owned(),
             pack: &pack,
-            pack_origin: vnf_store::pack::PackOrigin::Embedded,
+            pack_origin: accounting_store::pack::PackOrigin::Embedded,
             pack_exact: true,
             pack_rejected: &[],
-            corpus: vnf_store::corpus::CorpusLoad::empty(),
+            corpus: accounting_store::corpus::CorpusLoad::empty(),
             changes: None,
             data_dir_source: VaultLocationSource::Pointer,
             pointer_path: PathBuf::new(),
@@ -161,7 +161,7 @@ fn the_reference_vault_builds_a_model() -> Result<(), Problem> {
         model
             .agenda
             .iter()
-            .any(|instance| instance.status == vnf_core::types::InstanceStatus::Done),
+            .any(|instance| instance.status == accounting_core::types::InstanceStatus::Done),
         "the completion the fixture recorded is reflected in the agenda"
     );
     Ok(())
@@ -191,7 +191,7 @@ fn this_application_writes_the_same_shapes_it_reads() -> Result<(), Problem> {
 
     // The file shapes the reference relies on: one compact JSON object per line,
     // and a pretty-printed profile with a trailing newline.
-    let ledger = std::fs::read_to_string(vault.path(vnf_store::location::LEDGER_INVOICES))?;
+    let ledger = std::fs::read_to_string(vault.path(accounting_store::location::LEDGER_INVOICES))?;
     assert_eq!(ledger.lines().count(), invoices_before + 1);
     for line in ledger.lines() {
         assert!(
@@ -203,7 +203,7 @@ fn this_application_writes_the_same_shapes_it_reads() -> Result<(), Problem> {
             "JSONL lines are compact, as the reference writes them"
         );
     }
-    let profile_text = std::fs::read_to_string(vault.path(vnf_store::location::PROFILE_FILE))?;
+    let profile_text = std::fs::read_to_string(vault.path(accounting_store::location::PROFILE_FILE))?;
     assert!(profile_text.ends_with("}\n"));
     assert!(
         profile_text.contains("\n  \"nif\": \"123456789\""),

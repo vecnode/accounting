@@ -45,7 +45,7 @@ combined with non-resident status.
 
 Two numbers drive everything about IVA and neither is defaulted or inferred:
 
-- **The declared IVA regime** (`isento_art53`, `trimestral` or `mensal`). `vnfin
+- **The declared IVA regime** (`isento_art53`, `trimestral` or `mensal`). `accounting
   init` refuses to run without it. It is the enquadramento of your *declaração de
   início de atividade*, and guessing it would silently change every downstream
   obligation.
@@ -371,8 +371,8 @@ scope for this profile.
 | Document retention (10 y IVA / 4 y IRS) | ✔ | | |
 | Monthly SAF-T deadline | | ✔ (transposed from the invoice-communication row) | |
 
-The pack itself is the authority on all of this: `vnfin rules` lists every rule
-with its legal basis and source, `vnfin doctor` reports the verification counts,
+The pack itself is the authority on all of this: `accounting rules` lists every rule
+with its legal basis and source, `accounting doctor` reports the verification counts,
 and the agenda prints `?` beside anything that is not fully verified.
 
 ## Sources

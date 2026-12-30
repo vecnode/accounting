@@ -1,4 +1,4 @@
-//! vn-finance's deterministic domain.
+//! accounting's deterministic domain.
 //!
 //! Nothing in this crate touches the filesystem, the clock, the environment or
 //! the network: every function is a value in, a value out. The date the

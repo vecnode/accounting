@@ -1,6 +1,6 @@
 [package]
-name = "vnf-store"
-description = "vn-finance's local vault: the folder, the append-only ledgers, the documents and the view model"
+name = "accounting-store"
+description = "accounting's local vault: the folder, the append-only ledgers, the documents and the view model"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -12,7 +12,7 @@ publish = false
 workspace = true
 
 [dependencies]
-vnf-core = { workspace = true }
+accounting-core = { workspace = true }
 vn-core = { workspace = true }
 # The machine's policies: the atomic file, the single-instance guard and the folder probe.
 vn-platform = { workspace = true }

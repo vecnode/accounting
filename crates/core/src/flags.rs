@@ -312,7 +312,7 @@ pub fn compute_flags(input: FlagInput<'_>) -> Result<Vec<Flag>, dates::DateError
             detail: "O enquadramento no regime especial de isenção do art. 53.º do CIVA depende do \
                      volume de negócios em território nacional do ano civil anterior. Enquanto esse \
                      valor não for indicado, a aplicação não avalia a isenção nem avisa quando o \
-                     limite se aproxima. Regista-o com `vnfin init --turnover-ano-anterior <valor>` \
+                     limite se aproxima. Regista-o com `accounting init --turnover-ano-anterior <valor>` \
                      ou editando o perfil no cofre."
                 .to_owned(),
             legal_basis: art53_basis.clone(),

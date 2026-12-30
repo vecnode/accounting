@@ -3,7 +3,7 @@
 //!
 //! The drawing is the kit's — the mark, the palette, the type scale and the chrome all
 //! live in `vn_ui` and `vn-shell`. What stays here is the one thing no other application
-//! can supply: [`TILE`], the 64 × 64 unmultiplied RGBA that `apps/vnfin` hands to
+//! can supply: [`TILE`], the 64 × 64 unmultiplied RGBA that `apps/accounting` hands to
 //! `egui::IconData`, so the taskbar icon is the same picture on every launch and costs no
 //! image decoder.
 
@@ -15,7 +15,7 @@ use vn_ui::theme::{Accent, Brand, Geometry, Mark};
 /// is the suite's spacious window with this application's own minimum width, because the
 /// invoices table was reviewed at 920 points and the rail is measured against that.
 pub const BRAND: Brand = Brand {
-    name: "vn-finance",
+    name: "accounting",
     tagline: "A local tax assistant.",
     accent: Accent::CRIMSON,
     mark: Mark::CRIMSON,
@@ -26,7 +26,7 @@ pub const BRAND: Brand = Brand {
 };
 
 /// The application tile: 64 × 64 unmultiplied RGBA, on the suite's ink.
-pub const TILE: &[u8] = include_bytes!("../../../assets/logo/vn-finance-app.rgba");
+pub const TILE: &[u8] = include_bytes!("../../../assets/logo/accounting-app.rgba");
 
 /// Install the typefaces, the brand and the palette into a fresh context.
 ///

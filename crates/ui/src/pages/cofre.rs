@@ -6,9 +6,9 @@
 //! through the PDF import on the invoices page, which is the only door the application
 //! needs.
 
+use accounting_store::model::DashboardModel;
+use accounting_store::risk::RiskLevel;
 use egui::Ui;
-use vnf_store::model::DashboardModel;
-use vnf_store::risk::RiskLevel;
 
 use crate::pages::Action;
 use crate::theme;
@@ -43,10 +43,10 @@ pub fn show(ui: &mut Ui, model: &DashboardModel) -> Option<Action> {
     );
 
     let source = match model.meta.data_dir_source {
-        vnf_store::location::VaultLocationSource::Pointer => "escolhido por ti e memorizado",
-        vnf_store::location::VaultLocationSource::Env => "variável de ambiente",
-        vnf_store::location::VaultLocationSource::Flag => "indicada ao abrir",
-        vnf_store::location::VaultLocationSource::Default => "localização predefinida",
+        accounting_store::location::VaultLocationSource::Pointer => "escolhido por ti e memorizado",
+        accounting_store::location::VaultLocationSource::Env => "variável de ambiente",
+        accounting_store::location::VaultLocationSource::Flag => "indicada ao abrir",
+        accounting_store::location::VaultLocationSource::Default => "localização predefinida",
     };
     let risk = match model.meta.data_dir_risk.level {
         RiskLevel::None => "fora de qualquer repositório git",

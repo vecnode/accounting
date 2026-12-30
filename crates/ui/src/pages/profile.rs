@@ -4,9 +4,9 @@
 //! guesses: an empty field stays an empty field, and the page that needed it says which
 //! check it could not run rather than filling in a default that looks authoritative.
 
-use vnf_core::money::{format_bp_as_percent, format_eur, parse_eur_to_cents};
-use vnf_core::profile::ProfileDraft;
-use vnf_core::types::{IrsRegime, IvaRegime, TaxProfile};
+use accounting_core::money::{format_bp_as_percent, format_eur, parse_eur_to_cents};
+use accounting_core::profile::ProfileDraft;
+use accounting_core::types::{IrsRegime, IvaRegime, TaxProfile};
 
 use crate::pages::Action;
 use crate::theme;
@@ -162,17 +162,17 @@ impl Form {
     #[must_use]
     pub fn problems(&self) -> Vec<String> {
         let mut problems = Vec::new();
-        if !vnf_core::nif::is_valid_pt_tax_number(&self.nif) {
+        if !accounting_core::nif::is_valid_pt_tax_number(&self.nif) {
             problems.push("O NIF não é válido (9 dígitos, com o dígito de controlo correto).".to_owned());
         }
         if self.name.trim().is_empty() {
             problems.push("Falta o nome da atividade.".to_owned());
         }
-        if vnf_core::dates::parse_iso(self.start_date.trim()).is_err() {
+        if accounting_core::dates::parse_iso(self.start_date.trim()).is_err() {
             problems.push("A data de início de atividade tem de ser AAAA-MM-DD.".to_owned());
         }
         if !self.tracking_start.trim().is_empty()
-            && vnf_core::dates::parse_iso(self.tracking_start.trim()).is_err()
+            && accounting_core::dates::parse_iso(self.tracking_start.trim()).is_err()
         {
             problems.push("A data de início de acompanhamento tem de ser AAAA-MM-DD.".to_owned());
         }

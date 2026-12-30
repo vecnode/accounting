@@ -4,10 +4,10 @@
 //! as showing it. The withheld amounts are facts from the receipts; the reserve is an
 //! estimate over the year's income and is labelled as one.
 
+use accounting_core::money::{format_bp_as_coefficient, format_eur};
+use accounting_core::types::IrsRegime;
+use accounting_store::model::DashboardModel;
 use egui::Ui;
-use vnf_core::money::{format_bp_as_coefficient, format_eur};
-use vnf_core::types::IrsRegime;
-use vnf_store::model::DashboardModel;
 
 use crate::pages::Action;
 use crate::theme;
@@ -141,7 +141,7 @@ pub fn show(ui: &mut Ui, model: &DashboardModel) -> Option<Action> {
             // A derived rate, so the person can see whether a receipt was withheld at
             // the rate they expected.
             let effective = if quarter.totals.base_cents > 0 {
-                vnf_core::money::format_bp_as_percent(
+                accounting_core::money::format_bp_as_percent(
                     (quarter.totals.retencao_sofrida_cents * 10_000) / quarter.totals.base_cents,
                 )
             } else {
@@ -159,7 +159,8 @@ pub fn show(ui: &mut Ui, model: &DashboardModel) -> Option<Action> {
 
     ui.add_space(10.0);
     let declaration = model.agenda.iter().find(|instance| {
-        instance.tax.eq_ignore_ascii_case("IRS") && instance.kind == vnf_core::types::ObligationKind::Declare
+        instance.tax.eq_ignore_ascii_case("IRS")
+            && instance.kind == accounting_core::types::ObligationKind::Declare
     });
     if let Some(instance) = declaration {
         widgets::caption(

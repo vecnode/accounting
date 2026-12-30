@@ -6,9 +6,9 @@
 //! other value on any other page, so the chip that says "Escuro" is drawn from what the
 //! vault holds and not from a local toggle that could disagree with it.
 
+use accounting_store::model::DashboardModel;
+use accounting_store::settings::Theme;
 use egui::Ui;
-use vnf_store::model::DashboardModel;
-use vnf_store::settings::Theme;
 
 use crate::pages::Action;
 use crate::theme;

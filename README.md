@@ -1,102 +1,146 @@
-<div align="center">
+# 💼 accounting
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/logo/vn-finance-white-512.png">
-  <img src="assets/logo/vn-finance-512.png" alt="vn-finance" width="112">
-</picture>
+A private, local-first tax assistant for independent workers in Portugal.
 
-# vn-finance
+[![License: AGPL-3.0-only](https://img.shields.io/badge/license-AGPL--3.0--only-3fb950.svg)](LICENSE)
+[![Rust 1.95+](https://img.shields.io/badge/rust-1.95%2B-dea584.svg?logo=rust&logoColor=white)](#build-from-source)
+[![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux-4c8dff.svg)](#build-from-source)
 
-**Um assistente fiscal local para quem trabalha por conta própria.**
 
-[![Licença: AGPL-3.0-only](https://img.shields.io/badge/licen%C3%A7a-AGPL--3.0--only-3fb950.svg)](LICENSE)
-[![Rust 1.95+](https://img.shields.io/badge/rust-1.95%2B-dea584.svg?logo=rust&logoColor=white)](#construir)
-[![Edição 2024](https://img.shields.io/badge/edi%C3%A7%C3%A3o-2024-dea584.svg)](#construir)
-[![egui 0.37](https://img.shields.io/badge/interface-egui%200.37-8b5cf6.svg)](https://github.com/emilk/egui)
-[![Plataformas](https://img.shields.io/badge/plataformas-Windows%20%7C%20macOS%20%7C%20Linux-4c8dff.svg)](#instala%C3%A7%C3%A3o)
+`accounting` is a desktop application for people who work independently in Portugal
+and issue *recibos verdes* (CIRS category B). It builds the calendar of the year's tax
+obligations, calculates VAT, withholding and Social Security contributions from what
+you invoice, reads invoice PDFs, and estimates how much you should set aside for IRS.
 
-</div>
+The interface and the tax rules are in European Portuguese, for the Portuguese
+system. This README is in English.
 
-Focado no trabalhador independente em Portugal. 
-Serve para quem emite *recibos verdes* em Portugal: monta o calendário das
-obrigações do ano, calcula IVA, retenções e contribuições a partir do que
-faturavas, lê as faturas em PDF, e diz-te quanto deves ter de lado para o IRS.
+It is not a certified accountant and it never files anything on your behalf.
 
-Não substitui um contabilista certificado e nunca entrega nada por ti.
+## What it does
 
-## Instalação
+- **A calendar of obligations** — the deadlines for VAT, IRS and Social Security that
+  apply to your declared situation, with what is due and what is already done.
+- **Estimates from your invoices** — quarterly VAT reports, withholding, Social
+  Security contributions and an IRS reserve, all computed from the invoices you record.
+- **Invoice PDF import** — reads a *fatura-recibo* PDF and proposes the entry it finds;
+  you confirm it before anything is recorded.
+- **A local vault** — your profile, invoice ledger, completed obligations, archived
+  documents and audit log live in one folder on this computer.
 
-Descarrega o ficheiro na página de
-[releases](https://github.com/vecnode/vn-finance/releases), confirma o SHA-256 contra o
-`SHA256SUMS.txt` que vem com ele, e executa-o. Não há instalador nem configuração:
+The rules of the Portuguese tax system come from a versioned rule pack shipped with the
+application. Every figure is computed by the deterministic core; the window only shows
+it.
 
-| Sistema | Ficheiro |
-| --- | --- |
-| Windows 10/11, 64 bits | `vn-finance-<versão>-windows-x86_64.zip` |
+## Your data
 
-O cofre fica em `~/.vn-finance` (`%USERPROFILE%\.vn-finance` no Windows) e é criado no
-primeiro arranque.
+The vault is a plain folder on your computer. By default it is `~/.accounting`
+(`%USERPROFILE%\.accounting` on Windows); it is created the first time the application
+starts. You can point the application at another folder with:
 
-Atualizar é substituir a pasta do programa: o cofre fica onde está — perfil, livro de
-faturas, obrigações cumpridas, documentos arquivados — e a versão nova volta a lê-lo, sem
-importar nada e sem tocar nos ficheiros. Só as pastas que faltarem são criadas. O pacote de
-regras viaja dentro do arquivo, ao lado do executável, por isso a lei aplicada é a da
-versão que abriste; o que é teu não é substituído.
-
-O programa não é só para Windows: compila em Linux e em macOS a partir do código, na
-secção seguinte, que dá exatamente o mesmo programa. A release traz o binário de Windows
-porque é esse que é testado antes de cada etiqueta, e um arquivo que ninguém corre é um
-arquivo que ninguém sabe se funciona.
-
-## Construir
-
-O espaço de trabalho usa um único conjunto de comandos:
-
-```bash
-cargo run --release              # compilar e abrir a janela
-cargo build --release            # compilar sem abrir  ->  target/release/vnfin.exe
-
-cargo xtask ci                   # formatação, lints e testes: exatamente o que a CI corre
-cargo xtask fmt-fix              # aplicar a formatação
-cargo xtask lint                 # clippy sobre todo o espaço de trabalho, avisos como erros
-cargo xtask test                 # a bateria de testes
+```powershell
+.\target\release\accounting.exe --vault "D:\accounting-vault"
+# or
+$env:ACCOUNTING_DATA_DIR = "D:\accounting-vault"
 ```
 
-A aplicação é o membro por omissão do espaço de trabalho: os dois primeiros comandos
-constroem `apps/vnfin` e não o `xtask`, que é a ferramenta do portão e só corre quando é
-chamado por nome. Também podes construir a partir da pasta da própria aplicação — o
-`target/` fica sempre na raiz do repositório, e não uma pasta de compilação por crate:
+An existing vault from the previous name (`~/.vn-finance`) is moved to `~/.accounting`
+on the first start when that is possible; if the folder cannot be renamed, the old
+folder is opened where it is. No record is copied, rewritten or discarded by the move.
+The old `VN_FINANCE_*` environment variables are still read as a fallback to the new
+`ACCOUNTING_*` spellings.
+
+If no writable folder can be found, or an existing vault refuses a write, the window
+says so and changes nothing. This is also what happens when the program is launched
+from a terminal that is only allowed to write inside a checkout. In that case run the
+built executable from Explorer (or from a normal terminal), or pass `--vault` with a
+folder that terminal can write to.
+The application refuses to keep the vault inside its own repository unless
+`ACCOUNTING_ALLOW_IN_REPO=1` is set explicitly for development; such a folder must stay
+ignored by git.
+
+The application contains **no network code**, no telemetry and no update check: it
+cannot send your data anywhere. Records are append-only JSONL, files replaced atomically,
+and the vault is never encrypted at rest — protect it with your operating-system
+account, disk encryption and backups. See [`SECURITY.md`](SECURITY.md) for the threat
+model and [`docs/PRIVACY-SECURITY.md`](docs/PRIVACY-SECURITY.md) for the full privacy
+notes.
+
+## Build from source
+
+Rust 1.95 or newer is required; the toolchain file pins the version. The repository is
+a Cargo workspace and the application is its default member:
 
 ```bash
-cd apps/vnfin
-cargo build --release            #  ->  ../../target/release/vnfin.exe
+cargo run --release              # build and open the window
+cargo build --release            # build only -> target/release/accounting(.exe)
 ```
 
-Para testar a versão de distribuição no Windows, sem instalador nenhum:
+On Windows:
 
 ```powershell
 cargo build --release
-.\target\release\vnfin.exe
+.\target\release\accounting.exe
 ```
 
+The application also compiles for Linux and macOS from the same source; the release
+workflow does not build binaries at the moment. See below.
 
-## Segurança e licença
+### The local gate
 
-- **AGPL-3.0-only**, Copyright (C) 2026 vecnode — ver [`LICENSE`](LICENSE), que é o texto
-  da licença e nada mais, e [`NOTICE`](NOTICE), com o aviso de copyright e a aplicação
-  «versão 3 ou posterior». O vn-finance é *copyleft*: podes
-  executá-lo, estudá-lo, alterá-lo e partilhá-lo, e uma versão que distribuías ou
-  serves por rede tem de levar o código-fonte com a mesma licença.
-- A promessa de "sem rede" é verificável em dois sítios: uma varredura ao código das
-  crates que entram no binário, e uma varredura ao `Cargo.lock` às crates que lhe
-  dariam uma ligação. Ambas correm em `cargo xtask ci`.
-- [`SECURITY.md`](SECURITY.md): o modelo de ameaças, o que um atacante teria de fazer,
-  o que fica deliberadamente por proteger, e como reportar uma vulnerabilidade em
-  privado.
-- A fundação partilhada (`vn-core`, `vn-platform`, `vn-ui`, `vn-shell`) está fixada por
-  etiqueta em **vn-core v0.3.5**; o registo da portagem, com a tabela do que foi
-  apagado, está em [`docs/PORT-NOTES.md`](docs/PORT-NOTES.md).
-- [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md) é gerado a partir de
-  `cargo metadata` e a CI falha se ficar desatualizado. Todas as crates são Rust puro:
-  a única dependência em C que a versão JavaScript tinha (o zlib, para os fluxos dos
-  PDFs) foi substituída por `miniz_oxide`.
+Run the project's own checks before proposing a change:
+
+```bash
+cargo xtask ci        # formatting check, clippy (warnings denied), tests and audits
+cargo xtask fmt-fix   # apply formatting
+cargo xtask lint      # clippy over the whole workspace
+cargo xtask test      # the test suite
+cargo test --workspace
+```
+
+`cargo xtask ci` is the full local gate. It also audits the source tree for networking
+APIs and `unsafe`, and the lockfile for crates that would add a socket.
+
+## Continuous integration
+
+GitHub Actions is deliberately minimal for now. The CI workflow compiles nothing: on
+pull requests, pushes and manual runs it only zips the repository and uploads the zip
+as a workflow artifact. The release workflow, on a `v*` tag, also uploads a source zip
+to the release instead of building an executable. Run `cargo xtask ci` locally until
+the build workflow is restored.
+
+## Repository map
+
+| Path | What lives there |
+| --- | --- |
+| `crates/core/` | Deterministic domain: money, dates, calendar, rule packs, estimates, flags, NIF, the PDF reader and the *fatura-recibo* parser |
+| `crates/store/` | The vault: locations, atomic writes, append-only ledgers, documents, locking and the view model |
+| `crates/ui/` | The window: theme, widgets, icons, the pages, the profile form and the receipt flow |
+| `apps/accounting/` | The desktop binary |
+| `assets/rules/pt/` | Versioned rule packs and the documents that support their citations |
+| `assets/logo/` | The application mark and its rendered sizes |
+| `docs/` | Domain reference, privacy and port notes, UI rules and the yearly rollover checklist |
+| `xtask/` | The local gate (`cargo xtask ci`) and rule-pack helper commands |
+
+Design and developer material lives in [`ARCHITECTURE.md`](ARCHITECTURE.md),
+[`docs/`](docs/) and [`AGENTS.md`](AGENTS.md).
+
+## Security and licence
+
+- **AGPL-3.0-only**, Copyright © 2026 vecnode. [`LICENSE`](LICENSE) is the licence text
+  and nothing else; [`NOTICE`](NOTICE) carries the copyright line and the "version 3 or
+  later" notice. `accounting` is copyleft: you may run, study, change and share it, and
+  a version you distribute or serve over a network must carry the source under the same
+  licence.
+- The "no network" promise is checked in two places: a source audit over the crates
+  linked into the binary, and a lockfile audit for crates that would give it a socket.
+  Both run in `cargo xtask ci`.
+- [`SECURITY.md`](SECURITY.md) covers the threat model, what an attacker would have to
+  do, what is deliberately left unprotected, and how to report a vulnerability
+  privately.
+- The shared foundation (`vn-core`, `vn-platform`, `vn-ui`, `vn-shell`) is pinned by tag
+  at **vn-core v0.3.5**. The port record, including the table of what was removed, is in
+  [`docs/PORT-NOTES.md`](docs/PORT-NOTES.md).
+- [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md) is generated from `cargo metadata`.
+  All crates are pure Rust: the one C dependency the earlier JavaScript version had
+  (zlib, for PDF streams) was replaced by `miniz_oxide`.

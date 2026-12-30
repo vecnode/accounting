@@ -11,35 +11,35 @@
 //!   range.
 //!
 //! Regenerate the fixtures with `node tools/golden/emit.ts`. They are committed, so
-//! CI needs no Node.
+//! The gate needs no Node.
 
 use std::collections::BTreeMap;
 
-use serde::{Deserialize, Serialize};
-use serde_json::Value;
-use sha2::{Digest, Sha256};
-use vnf_core::calendar::{build_agenda, upcoming};
-use vnf_core::conditions::{FieldLabels, explain_failure, test_condition};
-use vnf_core::countries::{TurnoverScope, is_eu_country, scope_of};
-use vnf_core::dates;
-use vnf_core::estimate::{
+use accounting_core::calendar::{build_agenda, upcoming};
+use accounting_core::conditions::{FieldLabels, explain_failure, test_condition};
+use accounting_core::countries::{TurnoverScope, is_eu_country, scope_of};
+use accounting_core::dates;
+use accounting_core::estimate::{
     Invoice, default_invoice_terms, estimate_irs_simplified_base, estimate_reserve, estimate_social_security,
     invoice_totals, period_totals, quarter_report,
 };
-use vnf_core::flags::{FlagInput, FlagSummary, compute_flags, pack_health_flags, summarise_flags};
-use vnf_core::money::{
+use accounting_core::flags::{FlagInput, FlagSummary, compute_flags, pack_health_flags, summarise_flags};
+use accounting_core::money::{
     apply_bp, format_bp_as_coefficient, format_bp_as_percent, format_eur, parse_eur_to_cents, split_evenly,
 };
-use vnf_core::nif::{TaxNumberKind, classify_pt_tax_number, is_valid_pt_tax_number, mask_nif};
-use vnf_core::profile::{
+use accounting_core::nif::{TaxNumberKind, classify_pt_tax_number, is_valid_pt_tax_number, mask_nif};
+use accounting_core::profile::{
     IRS_REGIMES, IVA_REGIMES, ProfileDraft, ProfileProblem, build_profile, default_cae,
     missing_profile_inputs, normalise_imported_profile, validate_profile,
 };
-use vnf_core::rules::{FreshnessStatus, constant, declares_obligation, freshness, load_embedded};
-use vnf_core::types::{
+use accounting_core::rules::{FreshnessStatus, constant, declares_obligation, freshness, load_embedded};
+use accounting_core::types::{
     AgendaOptions, CaeEntry, Condition, DueDateSource, InstanceStatus, ObligationInstance, ProblemLevel,
     TaxProfile, Verification,
 };
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+use sha2::{Digest, Sha256};
 
 type Problem = Box<dyn std::error::Error>;
 
@@ -53,7 +53,7 @@ type Problem = Box<dyn std::error::Error>;
 /// that code. The re-baseline therefore lives here, beside the assertions it rewrites:
 ///
 /// ```text
-/// UPDATE_GOLDEN=1 cargo test -p vnf-core --test golden
+/// UPDATE_GOLDEN=1 cargo test -p accounting-core --test golden
 /// ```
 ///
 /// It recomputes only what the engine computes, keeps the inputs a fixture carries
@@ -716,7 +716,7 @@ fn the_pack_matches_the_reference() -> Result<(), Problem> {
         .iter()
         .map(|rule| rule.id.clone())
         .collect();
-    let summary = vnf_core::rules::summarise_pack(&loaded);
+    let summary = accounting_core::rules::summarise_pack(&loaded);
     let summary = SummaryCase {
         pack_version: summary.pack_version,
         year: summary.year,
@@ -975,7 +975,7 @@ fn the_calendar_matches_the_reference() -> Result<(), Problem> {
 /// One function for both paths, so a re-baseline cannot measure a different thing from
 /// the check it replaces.
 fn observe_calendar_case(
-    pack: &vnf_core::types::RulePack,
+    pack: &accounting_core::types::RulePack,
     case: &CalendarCase,
 ) -> Result<CalendarCase, Problem> {
     let options = AgendaOptions {
@@ -1525,13 +1525,13 @@ fn the_reference_documents_are_read_identically() -> Result<(), Problem> {
             case.name
         );
 
-        let pdf = vnf_core::pdf::extract_pdf_text(&bytes);
+        let pdf = accounting_core::pdf::extract_pdf_text(&bytes);
         assert_eq!(pdf.page_count, case.pdf.page_count, "{}: page count", case.name);
         assert_eq!(pdf.rows, case.pdf.rows, "{}: rows", case.name);
         assert_eq!(pdf.text, case.pdf.text, "{}: text", case.name);
         assert_eq!(pdf.problems, case.pdf.problems, "{}: problems", case.name);
 
-        let draft = vnf_core::receipt::parse_receipt(&pdf);
+        let draft = accounting_core::receipt::parse_receipt(&pdf);
         let ours = serde_json::to_value(&draft)?;
         assert_eq!(ours, case.draft, "{}: the parsed draft", case.name);
     }

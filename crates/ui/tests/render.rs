@@ -3,7 +3,8 @@
 //! A headless test cannot judge a layout, but it can prove the one thing that no
 //! amount of type-checking proves: the pages lay out and paint without panicking, in
 //! both palettes, from a real vault. `Context::run_ui` runs one egui pass and returns
-//! the shapes it produced, so this needs no window and runs on every platform in CI.
+//! the shapes it produced, so this needs no window and runs on every platform in the
+//! local gate.
 //!
 //! What it catches: a widget that indexes past its slice, a column width that goes
 //! negative, a `Frame` nested inside its own panel, a page that reads a field the
@@ -11,14 +12,14 @@
 
 use egui::{Pos2, RawInput, Rect, vec2};
 
+use accounting_store::location::Env;
+use accounting_store::model::DashboardModel;
+use accounting_ui::app::{Failure, Page, RAIL_FOOT, RAIL_ROW, WINDOW_MIN};
+use accounting_ui::pages::profile::Form;
+use accounting_ui::theme::{CONTENT_MARGIN, SIDEBAR_WIDTH};
 use vn_ui::screen::Screen;
-use vnf_store::location::Env;
-use vnf_store::model::DashboardModel;
-use vnf_ui::app::{Failure, Page, RAIL_FOOT, RAIL_ROW, WINDOW_MIN};
-use vnf_ui::pages::profile::Form;
-use vnf_ui::theme::{CONTENT_MARGIN, SIDEBAR_WIDTH};
 
-use vnf_ui::{App, Session};
+use accounting_ui::{App, Session};
 
 type Problem = Box<dyn std::error::Error>;
 
@@ -48,7 +49,7 @@ fn draw_with(
     // given once, so the harness gives each fresh context the palette the app is about
     // to draw. The window's own application of it is checked by
     // `the_window_draws_the_theme_saved_in_the_vault`.
-    vnf_ui::brand::install(ctx, app.theme().is_dark());
+    accounting_ui::brand::install(ctx, app.theme().is_dark());
     let mut shapes = 0;
     for _ in 0..SETTLED {
         let input = RawInput {
@@ -68,7 +69,7 @@ fn draw_with(
 /// The title bar is the one surface the window does not paint, so the only thing a
 /// headless test can see of it is the commands the frame sends the window.
 fn theme_commands(app: &mut App, ctx: &egui::Context, focused: bool) -> usize {
-    vnf_ui::brand::install(ctx, app.theme().is_dark());
+    accounting_ui::brand::install(ctx, app.theme().is_dark());
     let input = RawInput {
         screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1280.0, 900.0))),
         focused,
@@ -121,7 +122,7 @@ fn painted_text_at(app: &mut App, size: egui::Vec2) -> Vec<(String, Rect)> {
     }
 
     let ctx = egui::Context::default();
-    vnf_ui::brand::install(&ctx, app.theme().is_dark());
+    accounting_ui::brand::install(&ctx, app.theme().is_dark());
     let mut texts = Vec::new();
     for _ in 0..SETTLED {
         let input = RawInput {
@@ -157,21 +158,22 @@ fn session(dir: &std::path::Path) -> Result<Session, Problem> {
 /// A vault with a profile and two invoices, so the pages have something to draw.
 fn seeded(dir: &std::path::Path) -> Result<(), Problem> {
     let session = session(dir)?;
-    let profile = vnf_core::profile::create_default_profile(&vnf_core::profile::ProfileInput {
-        nif: "123456789".to_owned(),
-        name: "Pessoa Exemplo".to_owned(),
-        start_date: Some("2019-04-01".to_owned()),
-        iva_regime: Some(vnf_core::types::IvaRegime::Trimestral),
-        turnover_previous_year_cents: Some(500_000),
-        ..Default::default()
-    })?;
+    let profile =
+        accounting_core::profile::create_default_profile(&accounting_core::profile::ProfileInput {
+            nif: "123456789".to_owned(),
+            name: "Pessoa Exemplo".to_owned(),
+            start_date: Some("2019-04-01".to_owned()),
+            iva_regime: Some(accounting_core::types::IvaRegime::Trimestral),
+            turnover_previous_year_cents: Some(500_000),
+            ..Default::default()
+        })?;
     session.vault().save_profile(&profile)?;
-    let now = vnf_store::now_iso8601();
+    let now = accounting_store::now_iso8601();
     for (number, date, base) in [
         ("FR 2026/1", "2026-02-10", 120_000_i64),
         ("FR 2026/2", "2026-05-04", 350_000),
     ] {
-        let invoice = vnf_core::estimate::Invoice {
+        let invoice = accounting_core::estimate::Invoice {
             id: format!("inv_{number}"),
             number: number.to_owned(),
             date: date.to_owned(),
@@ -181,10 +183,10 @@ fn seeded(dir: &std::path::Path) -> Result<(), Problem> {
             description: "Consultoria".to_owned(),
             base_cents: base,
             iva_rate_bp: 2300,
-            vat_treatment: vnf_core::estimate::VatTreatment::IvaPt,
+            vat_treatment: accounting_core::estimate::VatTreatment::IvaPt,
             retention_bp: 2300,
             atcud: None,
-            status: vnf_core::estimate::InvoiceStatus::Issued,
+            status: accounting_core::estimate::InvoiceStatus::Issued,
             payment_proof_in_vault: false,
         };
         session.vault().append_invoice(&invoice, &now)?;
@@ -228,19 +230,19 @@ fn a_filled_vault_draws_the_dashboard() -> Result<(), Problem> {
 fn a_new_vault_opens_in_the_dark_palette() -> Result<(), Problem> {
     // Dark is the default, and it is the window's choice rather than the desktop's: a
     // vault that has never chosen is drawn dark on a light machine too.
-    use vnf_ui::theme::Palette;
+    use accounting_ui::theme::Palette;
     let dir = tempfile::tempdir()?;
     seeded(dir.path())?;
     let mut app = app_for(dir.path())?;
     let ctx = egui::Context::default();
     draw_with(&mut app, &ctx, vec2(1280.0, 900.0), Some(egui::Theme::Light));
     assert!(
-        vnf_ui::theme::is_dark(&ctx),
+        accounting_ui::theme::is_dark(&ctx),
         "the window followed the desktop instead of its own default"
     );
     assert_eq!(
-        vnf_ui::theme::palette(&ctx),
-        Palette::for_brand(&vnf_ui::BRAND, true)
+        accounting_ui::theme::palette(&ctx),
+        Palette::for_brand(&accounting_ui::BRAND, true)
     );
     Ok(())
 }
@@ -249,9 +251,9 @@ fn a_new_vault_opens_in_the_dark_palette() -> Result<(), Problem> {
 fn the_window_draws_the_theme_saved_in_the_vault() -> Result<(), Problem> {
     // The theme is a preference: chosen on Definições, written to the vault, and drawn
     // from there. Dark is where a vault starts; this walks it to light and back.
-    use vnf_store::settings::{Settings, Theme};
-    use vnf_ui::pages::Action;
-    use vnf_ui::theme::Palette;
+    use accounting_store::settings::{Settings, Theme};
+    use accounting_ui::pages::Action;
+    use accounting_ui::theme::Palette;
 
     let dir = tempfile::tempdir()?;
     seeded(dir.path())?;
@@ -260,16 +262,16 @@ fn the_window_draws_the_theme_saved_in_the_vault() -> Result<(), Problem> {
         let ctx = egui::Context::default();
         draw_at(&mut app, &ctx, vec2(1280.0, 900.0));
         assert_eq!(
-            vnf_ui::theme::palette(&ctx),
-            Palette::for_brand(&vnf_ui::BRAND, true)
+            accounting_ui::theme::palette(&ctx),
+            Palette::for_brand(&accounting_ui::BRAND, true)
         );
 
         // The page asks for the change; the window performs it and rebuilds from the vault.
         app.perform(Action::SetTheme(Theme::Light));
         draw_at(&mut app, &ctx, vec2(1280.0, 900.0));
         assert_eq!(
-            vnf_ui::theme::palette(&ctx),
-            Palette::for_brand(&vnf_ui::BRAND, false)
+            accounting_ui::theme::palette(&ctx),
+            Palette::for_brand(&accounting_ui::BRAND, false)
         );
     }
 
@@ -281,16 +283,16 @@ fn the_window_draws_the_theme_saved_in_the_vault() -> Result<(), Problem> {
         let fresh = egui::Context::default();
         draw_at(&mut app, &fresh, vec2(1280.0, 900.0));
         assert_eq!(
-            vnf_ui::theme::palette(&fresh),
-            Palette::for_brand(&vnf_ui::BRAND, false)
+            accounting_ui::theme::palette(&fresh),
+            Palette::for_brand(&accounting_ui::BRAND, false)
         );
 
         // Back to the default: the same door, in the other direction.
         app.perform(Action::SetTheme(Theme::Dark));
         draw_at(&mut app, &fresh, vec2(1280.0, 900.0));
         assert_eq!(
-            vnf_ui::theme::palette(&fresh),
-            Palette::for_brand(&vnf_ui::BRAND, true)
+            accounting_ui::theme::palette(&fresh),
+            Palette::for_brand(&accounting_ui::BRAND, true)
         );
     }
 
@@ -338,7 +340,7 @@ fn an_obligation_opens_into_its_legal_basis_and_its_sources() -> Result<(), Prob
     // the rest of it: every article, the sources with the state of the copy behind each,
     // what to keep, and what the pack itself flags. This holds that the page can reach
     // it and that it paints what the model carries.
-    use vnf_ui::pages::Action;
+    use accounting_ui::pages::Action;
 
     let dir = tempfile::tempdir()?;
     seeded(dir.path())?;
@@ -405,12 +407,12 @@ fn a_light_desktop_cannot_turn_the_window_light() -> Result<(), Problem> {
     let ctx = egui::Context::default();
     draw_with(&mut app, &ctx, vec2(1280.0, 900.0), Some(egui::Theme::Light));
     assert!(
-        vnf_ui::theme::is_dark(&ctx),
+        accounting_ui::theme::is_dark(&ctx),
         "the window took the desktop's light mode"
     );
     assert_eq!(
-        vnf_ui::theme::palette(&ctx),
-        vnf_ui::theme::Palette::for_brand(&vnf_ui::BRAND, true)
+        accounting_ui::theme::palette(&ctx),
+        accounting_ui::theme::Palette::for_brand(&accounting_ui::BRAND, true)
     );
     Ok(())
 }
@@ -425,7 +427,7 @@ fn the_header_is_the_title_and_the_subtitle_and_nothing_else() -> Result<(), Pro
     let mut app = app_for(dir.path())?;
     let texts = painted_text(&mut app);
 
-    let titles = texts.iter().filter(|text| *text == "vn-finance").count();
+    let titles = texts.iter().filter(|text| *text == "accounting").count();
     assert_eq!(titles, 1, "the window's name is painted {titles} times");
     // The chrome draws the page's own heading and its subtitle as two lines, so the
     // assertion is two strings rather than the old "title — subtitle" joined by hand.
@@ -546,12 +548,12 @@ fn a_scaffolded_pack_shows_what_moved_since_the_one_compiled_in() -> Result<(), 
     std::fs::create_dir_all(&rules)?;
     let shipped: serde_json::Value =
         serde_json::from_str(&std::fs::read_to_string(repo_file("assets/rules/pt/2026.json"))?)?;
-    let next = vnf_core::rollover::scaffold(&shipped, 2027, "2026-12-01")?;
+    let next = accounting_core::rollover::scaffold(&shipped, 2027, "2026-12-01")?;
     std::fs::write(rules.join("2027.json"), serde_json::to_string_pretty(&next)?)?;
 
     let home = dir.path().display().to_string();
     let pack = rules.join("2027.json").display().to_string();
-    let env = Env::for_test(&[("HOME", &home), ("VN_FINANCE_RULES", &pack)], false);
+    let env = Env::for_test(&[("HOME", &home), ("ACCOUNTING_RULES", &pack)], false);
     let session = Session::open_in(dir.path(), &env, env!("CARGO_PKG_VERSION"), 2027)?;
     let mut app = App::build(session, "2027-01-10", 2027);
     app.go(Page::Regras);
@@ -592,7 +594,7 @@ fn the_rules_page_reports_a_copy_that_verified_and_the_ones_that_are_missing() -
     )?;
     let home = dir.path().display().to_string();
     let pack = rules.join("2026.json").display().to_string();
-    let env = Env::for_test(&[("HOME", &home), ("VN_FINANCE_RULES", &pack)], false);
+    let env = Env::for_test(&[("HOME", &home), ("ACCOUNTING_RULES", &pack)], false);
 
     let session = Session::open_in(dir.path(), &env, env!("CARGO_PKG_VERSION"), YEAR)?;
     let mut app = App::build(session, TODAY, YEAR);
@@ -646,7 +648,7 @@ fn a_refused_rule_pack_is_reported_on_the_rules_page() -> Result<(), Problem> {
     std::fs::write(&broken, "{\"jurisdiction\":\"PT\"")?;
     let home = dir.path().display().to_string();
     let pack = broken.display().to_string();
-    let env = Env::for_test(&[("HOME", &home), ("VN_FINANCE_RULES", &pack)], false);
+    let env = Env::for_test(&[("HOME", &home), ("ACCOUNTING_RULES", &pack)], false);
 
     let session = Session::open_in(dir.path(), &env, env!("CARGO_PKG_VERSION"), YEAR)?;
     let mut app = App::build(session, TODAY, YEAR);
@@ -787,7 +789,7 @@ fn painted_rects_at(app: &mut App, ctx: &egui::Context, size: egui::Vec2) -> Vec
         }
     }
 
-    vnf_ui::brand::install(ctx, app.theme().is_dark());
+    accounting_ui::brand::install(ctx, app.theme().is_dark());
     let mut rects = Vec::new();
     for _ in 0..RECTS_SETTLED {
         let input = RawInput {
@@ -871,7 +873,7 @@ fn the_rules_page_paints_a_scroll_bar_a_person_can_see() -> Result<(), Problem> 
     let ctx = egui::Context::default();
     let rects = painted_rects_at(&mut app, &ctx, size);
 
-    let palette = vnf_ui::theme::palette(&ctx);
+    let palette = accounting_ui::theme::palette(&ctx);
     let handle = rects.iter().find(|(rect, fill)| {
         (rect.width() - 8.0).abs() < 0.5
             && rect.min.x > size.x - 60.0
@@ -955,7 +957,7 @@ fn painted_fonts_at(app: &mut App, size: egui::Vec2) -> Vec<(String, egui::FontF
     }
 
     let ctx = egui::Context::default();
-    vnf_ui::brand::install(&ctx, app.theme().is_dark());
+    accounting_ui::brand::install(&ctx, app.theme().is_dark());
     let mut fonts = Vec::new();
     for _ in 0..SETTLED {
         let input = RawInput {
@@ -1070,7 +1072,7 @@ fn the_profile_form_is_filled_from_the_vault() -> Result<(), Problem> {
     assert_eq!(form.nif, "123456789");
     assert_eq!(form.name, "Pessoa Exemplo");
     assert_eq!(form.start_date, "2019-04-01");
-    assert_eq!(form.iva, vnf_core::types::IvaRegime::Trimestral);
+    assert_eq!(form.iva, accounting_core::types::IvaRegime::Trimestral);
     assert_eq!(
         form.coefficient_bp(),
         Some(7500),
@@ -1081,7 +1083,7 @@ fn the_profile_form_is_filled_from_the_vault() -> Result<(), Problem> {
 
 #[test]
 fn a_completed_obligation_is_written_and_shown() -> Result<(), Problem> {
-    use vnf_ui::pages::Action;
+    use accounting_ui::pages::Action;
 
     let dir = tempfile::tempdir()?;
     seeded(dir.path())?;
@@ -1093,7 +1095,7 @@ fn a_completed_obligation_is_written_and_shown() -> Result<(), Problem> {
                 model
                     .agenda
                     .iter()
-                    .filter(|instance| instance.status == vnf_core::types::InstanceStatus::Done)
+                    .filter(|instance| instance.status == accounting_core::types::InstanceStatus::Done)
                     .count()
             })
             .unwrap_or_default()
@@ -1151,11 +1153,11 @@ fn an_invoice_outside_the_scope_of_the_tax_draws_with_its_own_label() -> Result<
     seeded(dir.path())?;
     {
         let session = session(dir.path())?;
-        let now = vnf_store::now_iso8601();
+        let now = accounting_store::now_iso8601();
         // A document with no VAT whose stated ground is "não sujeito" — which is not the
         // art. 53.º exemption and must not be shown as one. Every value here is invented
         // for the fixture.
-        let invoice = vnf_core::estimate::Invoice {
+        let invoice = accounting_core::estimate::Invoice {
             id: "inv_sem_iva".to_owned(),
             number: "FR TESTE/2026/8".to_owned(),
             date: "2026-03-10".to_owned(),
@@ -1165,10 +1167,10 @@ fn an_invoice_outside_the_scope_of_the_tax_draws_with_its_own_label() -> Result<
             description: "Formação de exemplo".to_owned(),
             base_cents: 10_000,
             iva_rate_bp: 0,
-            vat_treatment: vnf_core::estimate::VatTreatment::NaoSujeito,
+            vat_treatment: accounting_core::estimate::VatTreatment::NaoSujeito,
             retention_bp: 0,
             atcud: Some("ABCD1234-2".to_owned()),
-            status: vnf_core::estimate::InvoiceStatus::Paid,
+            status: accounting_core::estimate::InvoiceStatus::Paid,
             payment_proof_in_vault: true,
         };
         session.vault().append_invoice(&invoice, &now)?;
@@ -1190,7 +1192,7 @@ fn an_invoice_outside_the_scope_of_the_tax_draws_with_its_own_label() -> Result<
         .ok_or("the invoice must be in the list")?;
     assert_eq!(
         added.vat_treatment,
-        vnf_core::estimate::VatTreatment::NaoSujeito,
+        accounting_core::estimate::VatTreatment::NaoSujeito,
         "the ledger keeps the ground the document stated"
     );
     Ok(())
@@ -1198,7 +1200,7 @@ fn an_invoice_outside_the_scope_of_the_tax_draws_with_its_own_label() -> Result<
 
 #[test]
 fn a_pdf_imported_through_the_window_lands_in_the_ledger() -> Result<(), Problem> {
-    use vnf_ui::pages::Action;
+    use accounting_ui::pages::Action;
 
     let dir = tempfile::tempdir()?;
     seeded(dir.path())?;
@@ -1271,7 +1273,7 @@ fn a_pdf_imported_through_the_window_lands_in_the_ledger() -> Result<(), Problem
 
 #[test]
 fn a_document_issued_by_somebody_else_is_refused_by_the_window() -> Result<(), Problem> {
-    use vnf_ui::pages::Action;
+    use accounting_ui::pages::Action;
 
     let dir = tempfile::tempdir()?;
     seeded(dir.path())?;

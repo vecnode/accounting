@@ -5,9 +5,9 @@
 //! readable: the obligation column carries the period underneath the title, and a row
 //! that falls due today is tinted rather than shouting.
 
+use accounting_core::types::{InstanceStatus, ObligationInstance, Verification};
+use accounting_store::model::DashboardModel;
 use egui::Ui;
-use vnf_core::types::{InstanceStatus, ObligationInstance, Verification};
-use vnf_store::model::DashboardModel;
 
 use crate::pages::Action;
 use crate::theme;
@@ -304,15 +304,15 @@ mod tests {
         ObligationInstance {
             id: "iva.dp.trimestral@2026-05-20".to_owned(),
             rule_id: "iva.dp.trimestral".to_owned(),
-            kind: vnf_core::types::ObligationKind::Declare,
-            authority: vnf_core::types::Authority::At,
+            kind: accounting_core::types::ObligationKind::Declare,
+            authority: accounting_core::types::Authority::At,
             tax: "IVA".to_owned(),
             title: "Declaração periódica de IVA".to_owned(),
             period_label: "1.º trimestre".to_owned(),
             period_start: None,
             period_end: None,
             due_date: "2026-05-20".to_owned(),
-            due_date_source: vnf_core::types::DueDateSource::Official,
+            due_date_source: accounting_core::types::DueDateSource::Official,
             adjusted_for_weekend: false,
             provisional: false,
             status,

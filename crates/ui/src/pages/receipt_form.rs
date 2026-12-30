@@ -5,10 +5,10 @@
 //! correct it, and only then write. A form that pre-filled itself from a half-read
 //! document and offered a Save button would be an invoice nobody checked.
 
-use vnf_core::estimate::VatTreatment;
-use vnf_core::money::{format_eur, parse_eur_to_cents};
-use vnf_core::receipt::{ReceiptConfirmation, ReceiptDraft};
-use vnf_core::types::IsoDate;
+use accounting_core::estimate::VatTreatment;
+use accounting_core::money::{format_eur, parse_eur_to_cents};
+use accounting_core::receipt::{ReceiptConfirmation, ReceiptDraft};
+use accounting_core::types::IsoDate;
 
 use crate::pages::Action;
 use crate::theme;
@@ -93,7 +93,9 @@ impl Form {
         self.iva_rate = draft.iva_rate_bp.map(percent_text).unwrap_or_default();
         self.retention_rate = draft
             .retention_cents
-            .and_then(|cents| vnf_core::receipt::retention_bp_for(draft.base_cents.unwrap_or(0), cents))
+            .and_then(|cents| {
+                accounting_core::receipt::retention_bp_for(draft.base_cents.unwrap_or(0), cents)
+            })
             .map(percent_text)
             .unwrap_or_default();
         self.problems = draft.problems.clone();
@@ -355,7 +357,7 @@ fn form_field(ui: &mut egui::Ui, label: &str, value: &mut String, hint: &str, wi
 /// not say why — the one case where the window has to ask.
 #[must_use]
 pub fn treatment_hint(country: &str, rate_bp: Option<i64>, reason: Option<&str>) -> Option<VatTreatment> {
-    vnf_core::receipt::stated_vat_treatment(country, rate_bp, reason)
+    accounting_core::receipt::stated_vat_treatment(country, rate_bp, reason)
 }
 
 #[cfg(test)]

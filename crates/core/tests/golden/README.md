@@ -52,7 +52,7 @@ date, the yearly rollover — and the generator above no longer exists.
 For those two there is a second, narrower tool, next to the assertions it rewrites:
 
 ```bash
-UPDATE_GOLDEN=1 cargo test -p vnf-core --test golden
+UPDATE_GOLDEN=1 cargo test -p accounting-core --test golden
 ```
 
 It recomputes what the engine computes and writes it back: for `rules.json` the pack's

@@ -51,7 +51,7 @@ crash reporter, no font CDN, no analytics.
 
 ### The local panel: a port on your machine
 
-`vnfin web` exposes the whole vault over HTTP on loopback. "It is only loopback" is
+`accounting web` exposes the whole vault over HTTP on loopback. "It is only loopback" is
 not by itself a security argument, so the panel is built against the specific ways a
 local server goes wrong:
 
@@ -128,7 +128,7 @@ The only request the application can build is a rule-update request, and
 that places a profile, an invoice, a client name, a turnover figure or an alert
 into a model request. The payload is a list of public-law variable names, their
 current values from the pack, and the official URLs the pack already cites. You can
-read every byte of it with `vnfin update`, no flag needed, before anything is sent.
+read every byte of it with `accounting update`, no flag needed, before anything is sent.
 
 **2. Redaction is still in the path, as defence in depth.**
 `DeepSeekClient.complete()` accepts only a `RedactedPayload`, whose single producer
@@ -139,7 +139,7 @@ type and the residual re-scan as well.
 
 **3. The assistant cannot make anything true.**
 An applied proposal is recorded with `source: 'ai-proposed'` and
-`status: 'unverified'`, surfaced by `vnfin doctor` and by an alert, until a person
+`status: 'unverified'`, surfaced by `accounting doctor` and by an alert, until a person
 confirms it against the cited source. The application has no path by which a model
 output becomes a verified rule value.
 
@@ -176,8 +176,8 @@ asserting it.
 | Sources, in order | `--key` flag → `DEEPSEEK_API_KEY` environment variable → encrypted file in the vault |
 | Typed in the panel | Never: the panel has no key form. The rule pack is a developer artifact, and updating it is a change to the repository made from the command line |
 | Back to the browser | Never the key. The view model still carries a mask (`sk-a…f9c2`) and the source, as it did for the panel's old form; the panel now renders neither and has no field that could use them |
-| Encrypted file | AES-256-GCM; key derived with scrypt (N=2¹⁵, r=8, p=1, 32-byte key) from `VN_FINANCE_PASSPHRASE`, random 16-byte salt and 12-byte IV per file |
-| Minimum passphrase | 12 characters, enforced by `vnfin ai-key set` |
+| Encrypted file | AES-256-GCM; key derived with scrypt (N=2¹⁵, r=8, p=1, 32-byte key) from `ACCOUNTING_PASSPHRASE`, random 16-byte salt and 12-byte IV per file |
+| Minimum passphrase | 12 characters, enforced by `accounting ai-key set` |
 | Never written to | The ledger, the audit log, the profile, any backup of the ledger |
 | Displayed as | `sk-a…f9c2`, never in full |
 | Target (M6) | OS credential store: Windows Credential Manager/DPAPI, libsecret, macOS Keychain, via Tauri's keyring plugin |
@@ -197,7 +197,7 @@ the command line and a script; the browser has no field that reaches them.
 - **Append-only ledger.** Invoices, completions and audit events are appended to
   JSONL files, never rewritten. "What did I record, and when" survives, which
   matters when a figure is questioned a year later.
-- **Hash-addressed documents.** `vnfin vault add` copies the file into the vault
+- **Hash-addressed documents.** `accounting vault add` copies the file into the vault
   under the first 12 characters of its SHA-256, and the original is never moved or
   modified. Re-hashing the file proves it has not changed since it was archived. A
   document uploaded from the panel goes through the same one archive function, on the

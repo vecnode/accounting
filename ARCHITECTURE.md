@@ -8,7 +8,7 @@ Four crates and a binary, and dependencies point one way:
 
 | Layer | Depends on | Owns |
 | --- | --- | --- |
-| `apps/vnfin` | all three | the clock, opening the vault, running the window |
+| `apps/accounting` | all three | the clock, opening the vault, running the window |
 | `crates/ui` | `core`, `store` | the theme, the widgets, the eleven pages, the forms — **Actions in, model out** |
 | `crates/store` | `core` | the vault: locations, atomic writes, ledgers, the document index, the lock, and the view model |
 | `crates/core` | nothing of ours | the domain, with no I/O, no clock and no filesystem |
@@ -104,7 +104,7 @@ Three rules follow, and they are not negotiable:
    a pack covers and both the Regras and Diagnóstico pages say so plainly.
 
 The pack's location is resolved **explicit before implicit**, the same discipline as
-the vault's (`location::resolve_vault_location`): `VN_FINANCE_RULES`, then `rules/`
+the vault's (`location::resolve_vault_location`): `ACCOUNTING_RULES`, then `rules/`
 beside the executable — the release archive's layout — then `assets/rules/` in the
 repository when the binary is running out of `target/`, then the pack compiled in.
 The first candidate that validates wins and its origin is carried onto the model, so
@@ -158,6 +158,13 @@ The only crate that touches the filesystem. It owns four promises:
   window's lifetime.
 - **A cached size walk.** `describe()` used to walk every file on every model
   build; it now runs once and is invalidated by a write.
+- **A vault that is never silently lost.** The default is `~/.accounting`
+  (`%USERPROFILE%\.accounting` on Windows). A pre-rename `~/.vn-finance` vault is
+  renamed on first use when possible, and opened where it is when the rename cannot be
+  made. `--vault` and `ACCOUNTING_DATA_DIR` (with the older `VN_FINANCE_*` spellings
+  as fallbacks) choose another folder. If `~/.accounting` already holds a vault and
+  refuses a write, resolution returns that folder and lets the window report the
+  permission error rather than opening a fresh, empty fallback vault.
 
 It also holds `pack.rs`, which finds the rule pack and says where it came from — the
 filesystem half of the three layers above — and `model.rs`: the single view model the
@@ -179,11 +186,11 @@ Two things are worth knowing:
 - **"It draws" is a test.** `crates/ui/tests/render.rs` runs one real egui pass
   per page through `Context::run_ui` — no window, no GPU, no display — and asserts
   each page produced its shapes, in both palettes, from a real vault. It runs in
-  CI on three platforms. It cannot judge whether a layout looks right; it catches
+  the local gate. It cannot judge whether a layout looks right; it catches
   the page that panics, the column that goes negative, and the model field read
   when it is empty.
 
-### `apps/vnfin` — the binary
+### `apps/accounting` — the binary
 
 Three things the libraries deliberately do not do: read the clock (in Europe/
 Lisbon, from the EU's own summer-time rule rather than a time-zone database),

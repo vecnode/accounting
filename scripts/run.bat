@@ -1,18 +1,18 @@
 @echo off
-rem  vn-finance - construir e abrir a janela, num duplo-clique.
+rem  accounting - construir e abrir a janela, num duplo-clique.
 rem
 rem  Compila a versao de distribuicao e corre-a: e o mesmo que
-rem      cargo build --release -p vnfin
-rem      .\target\release\vnfin.exe
+rem      cargo build --release -p accounting
+rem      .\target\release\accounting.exe
 rem
-rem  Nao ha nada a instalar. O cofre (~\.vn-finance) e criado no primeiro arranque,
+rem  Nao ha nada a instalar. O cofre (~\.accounting) e criado no primeiro arranque,
 rem  se ainda nao existir, e os dados ficam la a espera da proxima vez.
 rem
 rem  Se o binario ja estiver compilado, o cargo nao faz nada e arranca logo.
 
 setlocal EnableExtensions
 chcp 65001 >nul
-title vn-finance
+title accounting
 cd /d "%~dp0.."
 
 where cargo >nul 2>&1
@@ -26,10 +26,10 @@ if errorlevel 1 (
 )
 
 echo.
-echo   A compilar o vn-finance para distribuicao...
+echo   A compilar o accounting para distribuicao...
 echo.
 
-cargo build --release -p vnfin
+cargo build --release -p accounting
 if errorlevel 1 (
   echo.
   echo   A compilacao falhou. O erro esta acima.
@@ -42,5 +42,5 @@ echo.
 echo   A abrir a janela. Fecha-a para sair.
 echo.
 
-start "" "%~dp0..\target\release\vnfin.exe" %*
+start "" "%~dp0..\target\release\accounting.exe" %*
 exit /b 0
