@@ -196,6 +196,30 @@ pub struct FoundByHash {
     pub invoice_id: Option<String>,
 }
 
+/// What one pass over the documents folder found.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct VaultScan {
+    /// Files that were not indexed and have now been added, by their vault path.
+    pub indexed: Vec<String>,
+    /// Indexed files whose bytes no longer match the recorded SHA-256.
+    pub changed: Vec<String>,
+    /// Indexed files that are no longer present in the documents folder.
+    pub missing: Vec<String>,
+    /// Unindexed files whose bytes are already archived under another name.
+    pub duplicates: Vec<String>,
+}
+
+impl VaultScan {
+    /// Whether the scan found nothing to report.
+    #[must_use]
+    pub fn is_empty(&self) -> bool {
+        self.indexed.is_empty()
+            && self.changed.is_empty()
+            && self.missing.is_empty()
+            && self.duplicates.is_empty()
+    }
+}
+
 /// How much is in the vault.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -549,6 +573,114 @@ impl Vault {
         write_bytes_atomic(&destination, bytes)?;
         self.invalidate();
         self.index_document(&stored, &sha256, meta, None, at)
+    }
+
+    /// Bring the document index in line with the files actually in `documents/`.
+    ///
+    /// This is the door for documents a person copied into the vault folder outside the
+    /// import flow. It never moves or rewrites a document: a new file is indexed under
+    /// the name it already has, its SHA-256 becomes its identity, and an existing index
+    /// entry is left alone. A file whose bytes no longer match its entry is reported as
+    /// changed, and a missing file is reported without deleting its entry.
+    ///
+    /// Files that duplicate the bytes of an already-indexed document are reported and
+    /// left unindexed: the archive addresses content, so filing the same bytes twice
+    /// would create two rows for one document. Hidden files and `index.json` are not
+    /// documents and are skipped.
+    ///
+    /// # Errors
+    ///
+    /// [`StoreError::Io`] when the documents folder cannot be read or a file cannot be
+    /// hashed, [`StoreError::NotJson`] when the index is not a list, and [`StoreError::Io`]
+    /// when the updated index cannot be written.
+    pub fn scan_documents(&self, at: &str) -> Result<VaultScan, StoreError> {
+        let documents = self.path(DOCUMENTS_DIR);
+        let mut report = VaultScan::default();
+        let index = self.index_values()?;
+        let mut known: Vec<(String, String)> = Vec::new();
+        let mut hashes: Vec<String> = Vec::new();
+        for entry in &index {
+            let Some(file) = entry.get("file").and_then(Value::as_str) else {
+                continue;
+            };
+            let sha = entry.get("sha256").and_then(Value::as_str).unwrap_or_default();
+            known.push((file.to_owned(), sha.to_owned()));
+            if !sha.is_empty() {
+                hashes.push(sha.to_owned());
+            }
+        }
+
+        let mut files: Vec<(String, PathBuf)> = Vec::new();
+        if documents.is_dir() {
+            for entry in std::fs::read_dir(&documents).map_err(|error| io_error(&documents, &error))? {
+                let entry = entry.map_err(|error| io_error(&documents, &error))?;
+                let path = entry.path();
+                let Some(name) = path.file_name().and_then(|name| name.to_str()).map(str::to_owned) else {
+                    continue;
+                };
+                if name == "index.json" || name.starts_with('.') || !path.is_file() {
+                    continue;
+                }
+                files.push((name, path));
+            }
+            files.sort_by(|left, right| left.0.cmp(&right.0));
+        }
+
+        let mut additions: Vec<Value> = Vec::new();
+        for (name, path) in &files {
+            let file = format!("{DOCUMENTS_DIR}/{name}");
+            let sha = self.hash_file(path)?;
+            if let Some((_, expected)) = known.iter().find(|(known, _)| known == &file) {
+                if expected != &sha {
+                    report.changed.push(file);
+                }
+                continue;
+            }
+            if hashes.iter().any(|known| known == &sha) {
+                report.duplicates.push(file);
+                continue;
+            }
+            hashes.push(sha.clone());
+            let entry = DocumentEntry {
+                file: file.clone(),
+                original_path: None,
+                sha256: sha,
+                added_at: at.to_owned(),
+                kind: "documento".to_owned(),
+                obligation_id: None,
+                invoice_id: None,
+            };
+            additions.push(serde_json::to_value(entry).map_err(|error| StoreError::Io {
+                path: DOCUMENT_INDEX.to_owned(),
+                message: error.to_string(),
+            })?);
+            report.indexed.push(file);
+        }
+
+        let names: Vec<&str> = files.iter().map(|(name, _)| name.as_str()).collect();
+        let prefix = format!("{DOCUMENTS_DIR}/");
+        for (file, _) in &known {
+            if let Some(base) = file.strip_prefix(&prefix)
+                && !names.contains(&base)
+            {
+                report.missing.push(file.clone());
+            }
+        }
+
+        if !additions.is_empty() {
+            let mut updated = index;
+            updated.extend(additions);
+            self.write_json(DOCUMENT_INDEX, &Value::Array(updated))?;
+            self.append_audit(
+                "vault.scanned",
+                Some(&format!(
+                    "{} documento(s) novo(s) indexado(s)",
+                    report.indexed.len()
+                )),
+                at,
+            )?;
+        }
+        Ok(report)
     }
 
     /// Add one entry to the index, after the bytes are already in place.
@@ -1074,6 +1206,63 @@ mod tests {
         }
         assert!(!vault.path("ai").exists(), "the assistant is not in this build");
         assert!(!vault.path("exports").exists(), "nothing writes there");
+        Ok(())
+    }
+
+    #[test]
+    fn a_scan_indexes_a_file_put_in_documents_by_hand() -> Result<(), Problem> {
+        let dir = tempfile::tempdir()?;
+        let vault = Vault::new(dir.path());
+        vault.ensure()?;
+        let bytes = b"%PDF-1.7 comprovativo";
+        std::fs::write(vault.path("documents/comprovativo.pdf"), bytes)?;
+        std::fs::write(vault.path("documents/.leftover.tmp"), b"ignore me")?;
+
+        let report = vault.scan_documents(AT)?;
+        assert_eq!(report.indexed, vec!["documents/comprovativo.pdf"]);
+        assert!(report.changed.is_empty() && report.missing.is_empty() && report.duplicates.is_empty());
+        let index = vault.document_index()?;
+        assert_eq!(index.len(), 1);
+        assert_eq!(index[0].file, "documents/comprovativo.pdf");
+        assert_eq!(index[0].sha256, vault.hash_bytes(bytes));
+        assert_eq!(index[0].kind, "documento");
+        assert_eq!(index[0].original_path, None);
+        assert!(vault.audit()?.iter().any(|event| event.action == "vault.scanned"));
+
+        // A second scan is a no-op: the file is now indexed and nothing is written again.
+        let again = vault.scan_documents(AT)?;
+        assert!(again.is_empty());
+        assert_eq!(vault.document_index()?.len(), 1);
+        Ok(())
+    }
+
+    #[test]
+    fn a_scan_reports_changed_missing_and_duplicate_files_without_rewriting_them() -> Result<(), Problem> {
+        let dir = tempfile::tempdir()?;
+        let vault = Vault::new(dir.path());
+        let alpha = vault.add_document_bytes(b"alpha", "alpha.pdf", DocumentMeta::default(), AT)?;
+        let gamma = vault.add_document_bytes(b"gamma", "gamma.pdf", DocumentMeta::default(), AT)?;
+        std::fs::create_dir_all(vault.path(DOCUMENTS_DIR))?;
+        std::fs::write(vault.path("documents/copia.pdf"), b"alpha")?;
+        std::fs::write(vault.path("documents/novo.pdf"), b"beta")?;
+        std::fs::write(vault.path(&alpha.file), b"changed on disk")?;
+        std::fs::remove_file(vault.path(&gamma.file))?;
+
+        let report = vault.scan_documents(AT)?;
+        assert_eq!(report.indexed, vec!["documents/novo.pdf"]);
+        assert_eq!(report.duplicates, vec!["documents/copia.pdf"]);
+        assert_eq!(report.changed, vec![alpha.file.clone()]);
+        assert_eq!(report.missing, vec![gamma.file.clone()]);
+
+        // The changed file was not rewritten and its old hash is still on record.
+        assert_eq!(std::fs::read(vault.path(&alpha.file))?, b"changed on disk");
+        let index = vault.document_index()?;
+        let changed = index
+            .iter()
+            .find(|entry| entry.file == alpha.file)
+            .ok_or("the original index entry stays")?;
+        assert_eq!(changed.sha256, alpha.sha256);
+        assert_eq!(index.len(), 3, "the duplicate is reported, not filed twice");
         Ok(())
     }
 }

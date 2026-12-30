@@ -16,7 +16,9 @@ use vn_ui::theme::{Accent, Brand, Geometry, Mark};
 /// invoices table was reviewed at 920 points and the rail is measured against that.
 pub const BRAND: Brand = Brand {
     name: "accounting",
-    tagline: "A local tax assistant.",
+    // The top bar now carries the version beside the name; the suite's tagline is not
+    // painted. The field stays empty so no other suite widget can bring it back.
+    tagline: "",
     accent: Accent::CRIMSON,
     mark: Mark::CRIMSON,
     geometry: Geometry {

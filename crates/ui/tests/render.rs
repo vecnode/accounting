@@ -418,17 +418,25 @@ fn a_light_desktop_cannot_turn_the_window_light() -> Result<(), Problem> {
 }
 
 #[test]
-fn the_header_is_the_title_and_the_subtitle_and_nothing_else() -> Result<(), Problem> {
+fn the_top_bar_is_the_title_the_version_and_the_actions() -> Result<(), Problem> {
     // What the person asked for, stated as the words that must and must not be painted:
-    // one title, the subtitle of the page showing, the profile reachable from the page
-    // header rather than the top bar, and no rule-pack counts anywhere in the header.
+    // the application tile's name and version in the top bar, the page's own heading and
+    // subtitle below it, and no rule-pack counts anywhere in the header.
     let dir = tempfile::tempdir()?;
     seeded(dir.path())?;
     let mut app = app_for(dir.path())?;
-    let texts = painted_text(&mut app);
+    let placed = painted_text_at(&mut app, vec2(1280.0, 900.0));
+    let texts: Vec<String> = placed.iter().map(|(text, _)| text.clone()).collect();
 
-    let titles = texts.iter().filter(|text| *text == "accounting").count();
-    assert_eq!(titles, 1, "the window's name is painted {titles} times");
+    let title = format!("accounting {}", env!("CARGO_PKG_VERSION"));
+    let titles = texts
+        .iter()
+        .filter(|text| text.as_str() == title.as_str())
+        .count();
+    assert_eq!(
+        titles, 1,
+        "the window's name and version are painted {titles} times"
+    );
     // The chrome draws the page's own heading and its subtitle as two lines, so the
     // assertion is two strings rather than the old "title — subtitle" joined by hand.
     assert!(
@@ -448,6 +456,7 @@ fn the_header_is_the_title_and_the_subtitle_and_nothing_else() -> Result<(), Pro
         "contabilidade local",
         "Claro",
         "Escuro",
+        "A local tax assistant.",
     ] {
         assert!(
             !texts.iter().any(|text| text.to_lowercase().contains(gone)),
@@ -456,7 +465,31 @@ fn the_header_is_the_title_and_the_subtitle_and_nothing_else() -> Result<(), Pro
     }
     assert!(
         texts.iter().any(|text| text == "Perfil"),
-        "the rail lost its profile button: {texts:?}"
+        "the top bar lost its Profile button: {texts:?}"
+    );
+    let x_of = |label: &str| {
+        placed
+            .iter()
+            .find(|(text, _)| text == label)
+            .map(|(_, rect)| rect.min.x)
+    };
+    let scan = x_of("Scan").ok_or("the top bar lost its Scan button")?;
+    let perfil = x_of("Perfil").ok_or("the top bar lost its Profile button")?;
+    let theme = x_of("light")
+        .or_else(|| x_of("dark"))
+        .ok_or("the theme switch is missing")?;
+    assert!(
+        scan < perfil && perfil < theme,
+        "the top bar order must be Scan, Perfil, theme (left to right): {scan} {perfil} {theme}"
+    );
+    let title_rect = placed
+        .iter()
+        .find(|(text, _)| text == &title)
+        .map(|(_, rect)| *rect)
+        .ok_or("the title is missing")?;
+    assert!(
+        (title_rect.center().y - accounting_ui::BRAND.geometry.top_bar / 2.0).abs() < 2.0,
+        "the title is not vertically centred in the top bar: {title_rect:?}"
     );
     Ok(())
 }
@@ -693,10 +726,10 @@ fn a_small_window_scrolls_rather_than_losing_the_page() -> Result<(), Problem> {
 
 #[test]
 fn the_rail_fits_in_the_smallest_window_the_app_allows() -> Result<(), Problem> {
-    // The rail does not scroll, so the only thing that keeps every page button and the
-    // profile reachable is the minimum window height. This measures the list against
-    // that height: add a page and this fails, rather than the eleventh button being cut
-    // off in a window nobody tried.
+    // The rail does not scroll, so the only thing that keeps every page button reachable
+    // is the minimum window height. Profile is in the top bar now; About is the last
+    // row left in the rail. Add a page and this fails rather than cutting its button off
+    // in a window nobody tried.
     let dir = tempfile::tempdir()?;
     seeded(dir.path())?;
     let mut app = app_for(dir.path())?;
@@ -705,19 +738,18 @@ fn the_rail_fits_in_the_smallest_window_the_app_allows() -> Result<(), Problem> 
     // Where the foot panel begins: the rail's content has to end above it, and the label
     // a row paints sits in the middle of a row `RAIL_ROW` high.
     let rail_bottom = WINDOW_MIN[1] - RAIL_FOOT;
-    for label in ["About", "Perfil"] {
-        let bottom = texts
-            .iter()
-            .find(|(text, _)| text == label)
-            .map(|(_, rect)| rect.center().y + RAIL_ROW / 2.0);
-        assert!(
-            bottom.is_some_and(|bottom| bottom < rail_bottom),
-            "the {label} row {bottom:?} does not fit above the rail's foot at \
-             {rail_bottom:.0} in the smallest allowed window ({} px tall); raise \
-             WINDOW_MIN or tighten the rail",
-            WINDOW_MIN[1]
-        );
-    }
+    let label = "About";
+    let bottom = texts
+        .iter()
+        .find(|(text, _)| text == label)
+        .map(|(_, rect)| rect.center().y + RAIL_ROW / 2.0);
+    assert!(
+        bottom.is_some_and(|bottom| bottom < rail_bottom),
+        "the {label} row {bottom:?} does not fit above the rail's foot at \
+         {rail_bottom:.0} in the smallest allowed window ({} px tall); raise \
+         WINDOW_MIN or tighten the rail",
+        WINDOW_MIN[1]
+    );
     Ok(())
 }
 
@@ -1350,5 +1382,32 @@ fn the_receipt_confirmation_keeps_its_controls_inside_a_short_window() -> Result
             booking.1
         );
     }
+    Ok(())
+}
+
+#[test]
+fn scanning_the_vault_indexes_a_document_added_by_hand() -> Result<(), Problem> {
+    use accounting_ui::pages::Action;
+
+    let dir = tempfile::tempdir()?;
+    seeded(dir.path())?;
+    let mut app = app_for(dir.path())?;
+    let before = app.model().map(|model| model.vault.entries.len()).unwrap_or(0);
+    let added = dir.path().join("documents").join("comprovativo.pdf");
+    std::fs::write(&added, b"%PDF-1.7 comprovativo manual")?;
+
+    app.perform(Action::Scan);
+
+    let model = app.model().ok_or("the model must still load after a scan")?;
+    assert_eq!(model.vault.entries.len(), before + 1);
+    let entry = model
+        .vault
+        .entries
+        .iter()
+        .find(|entry| entry.file == "documents/comprovativo.pdf")
+        .ok_or("the hand-placed document was not indexed")?;
+    assert_eq!(entry.kind, "documento");
+    assert_eq!(entry.sha256.len(), 64);
+    assert!(entry.invoice_id.is_none());
     Ok(())
 }

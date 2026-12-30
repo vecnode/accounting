@@ -128,15 +128,14 @@ pub fn show(ui: &mut Ui, model: &DashboardModel) -> Option<Action> {
     }
 
     ui.add_space(14.0);
-    // No "archive by path" form here: the only thing that puts a document in this vault is
-    // the PDF import on Faturas emitidas, which archives the file and links it to the
-    // invoice in the same action. A second door that copied arbitrary files would be a
-    // capability nothing in the application uses.
+    // There is still no "archive by path" form here: the PDF import on Faturas emitidas
+    // archives and links a document, while this button only reconciles files someone
+    // placed in documents/ by hand. It never copies anything into the vault.
     ui.horizontal(|ui| {
         if widgets::button(ui, "Recarregar").clicked() {
-            action = Some(Action::Reload);
+            action = Some(Action::Scan);
         }
-        widgets::caption(ui, "volta a ler o índice do cofre");
+        widgets::caption(ui, "volta a ler o cofre e indexa ficheiros novos em documents/");
     });
 
     ui.add_space(12.0);

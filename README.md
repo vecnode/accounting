@@ -27,6 +27,8 @@ It is not a certified accountant and it never files anything on your behalf.
   you confirm it before anything is recorded.
 - **A local vault** — your profile, invoice ledger, completed obligations, archived
   documents and audit log live in one folder on this computer.
+- **Scan** — the top-bar button re-reads the vault and indexes files placed by hand in
+  `documents/`, recording their SHA-256 and reporting changed or missing files.
 
 The rules of the Portuguese tax system come from a versioned rule pack shipped with the
 application. Every figure is computed by the deterministic core; the window only shows
