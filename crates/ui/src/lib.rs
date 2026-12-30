@@ -6,7 +6,8 @@
 //! hopes changed.
 //!
 //! The theme, the widgets and the icons are the suite's and are re-exported from
-//! `vn_ui`; the window's chrome is `vn_shell`'s.
+//! `vn_ui`. The window's chrome started as `vn_shell`'s; it lives in this crate now so
+//! the top bar can carry the application tile and the Profile and Scan buttons.
 
 #![warn(missing_docs)]
 #![forbid(unsafe_code)]
@@ -14,6 +15,7 @@
 
 pub mod app;
 pub mod brand;
+mod chrome;
 pub mod pages;
 pub mod session;
 

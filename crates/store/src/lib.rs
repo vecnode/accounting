@@ -65,7 +65,7 @@ pub use model::{DashboardModel, ModelConfig, build_model};
 pub use pack::{PACK_DIR, PACK_ENV, PackCandidate, PackOrigin, PackResolution, PackSearch, resolve_pack};
 pub use risk::{DataDirRisk, RiskLevel, check_data_dir_risk, find_git_root};
 pub use settings::{Settings, Theme};
-pub use vault::{AuditEvent, CompletionRecord, Vault, VaultStats};
+pub use vault::{AuditEvent, CompletionRecord, Vault, VaultScan, VaultStats};
 
 use core::fmt;
 

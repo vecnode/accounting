@@ -36,6 +36,9 @@ use crate::widgets;
 pub enum Action {
     /// Rebuild the model from the vault.
     Reload,
+    /// Reconcile the document index with files placed in the vault by hand, then rebuild
+    /// the model.
+    Scan,
     /// Show another page.
     GoTo(Page),
     /// Say something in the status line.

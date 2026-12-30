@@ -6,19 +6,20 @@
 //! Ctrl+1..9, and what it cost — a hash that could disagree with what was on screen — is
 //! gone.
 //!
-//! The top bar, the grouped rail, the page header and the theme switch are
-//! `vn_shell::chrome::Chrome`; this file keeps the window's own state, the page it
-//! resolves to, its forms, and the one write path every page goes through.
+//! The top bar, the grouped rail, the page header and the theme switch are the local
+//! chrome in [`crate::chrome`] (the suite's top bar with the application tile, version,
+//! Profile and Scan); this file keeps the window's own state, the page it resolves to,
+//! its forms, and the one write path every page goes through.
 
 use accounting_core::profile::ProblemLevel;
 use accounting_store::model::DashboardModel;
 use accounting_store::risk::RiskLevel;
 use vn_core::notice::Notice;
-use vn_shell::chrome::{Chrome, ShellEvent, View};
 use vn_shell::meta::AppMeta;
 use vn_shell::prefs::WindowPrefs;
 use vn_ui::screen::Screen;
 
+use crate::chrome::{Chrome, ShellEvent, View};
 use vn_ui::icons::Icon;
 
 use crate::brand;
@@ -214,7 +215,7 @@ pub struct App {
     page: Page,
     today: String,
     year: i64,
-    /// The suite's chrome: top bar, grouped rail, page header and theme switch.
+    /// The local chrome: top bar, grouped rail, page header and theme switch.
     ///
     /// Built once and rebuilt only when the page or the palette changes underneath it
     /// (a page asked to go elsewhere, or the vault was told a new theme).
@@ -329,6 +330,19 @@ impl App {
                 self.model = None;
                 self.problem = Some(error.to_string());
             }
+        }
+    }
+
+    /// Reconcile the document index with files placed in `documents/` by hand, then
+    /// rebuild the model. Existing index entries are never rewritten by a scan.
+    fn scan_vault(&mut self) {
+        let now = accounting_store::now_iso8601();
+        match self.session.vault().scan_documents(&now) {
+            Ok(report) => {
+                self.reload();
+                self.status = Some(scan_message(&report));
+            }
+            Err(error) => self.status = Some(format!("O scan do cofre falhou: {error}")),
         }
     }
 
@@ -602,6 +616,7 @@ impl App {
     pub fn perform(&mut self, action: pages::Action) {
         match action {
             pages::Action::Reload => self.reload(),
+            pages::Action::Scan => self.scan_vault(),
             pages::Action::GoTo(page) => self.go(page),
             pages::Action::Notice(message) => self.status = Some(message),
             pages::Action::SetFilter(filter) => self.filter = filter,
@@ -754,19 +769,24 @@ impl App {
         // closure captures the `Copy` value, not the window.
         let counters = self.counters();
         let badges = move |page: Page| counters.count_for(page);
-        // The profile used to be the last row of the rail. The chrome's rail is the
-        // suite's and has no application slot, so it is the page header's tool — the one
-        // place a page can put an action without drawing its own title.
+        // Profile and Scan live in the top bar, immediately left of the theme switch.
+        // They are application actions, so the closure only sets flags; the window
+        // performs them after the chrome has finished borrowing it.
         let open_profile = std::cell::Cell::new(false);
-        let tools = |ui: &mut egui::Ui| {
+        let scan_requested = std::cell::Cell::new(false);
+        let top_tools = |ui: &mut egui::Ui| {
+            // Right-to-left: the first widget is nearest the theme switch.
             if widgets::chip(ui, false, "Perfil").clicked() {
                 open_profile.set(true);
+            }
+            if widgets::chip(ui, false, "Scan").clicked() {
+                scan_requested.set(true);
             }
         };
         let notice = self.status.clone().map(Notice::info);
         let view = View::<Page> {
             badges: Some(&badges),
-            header_tools: Some(&tools),
+            top_tools: Some(&top_tools),
             notice,
             ..Default::default()
         };
@@ -791,6 +811,9 @@ impl App {
         }
         if open_profile.get() {
             self.open_profile();
+        }
+        if scan_requested.get() {
+            self.perform(pages::Action::Scan);
         }
         for action in output.actions {
             self.perform(action);
@@ -828,6 +851,30 @@ impl App {
             self.chrome = Some(self.chrome_for(target, wanted_dark));
         }
     }
+}
+
+/// What a scan found, written as the status notice.
+fn scan_message(report: &accounting_store::VaultScan) -> String {
+    if report.is_empty() {
+        return "Scan concluído: o cofre já estava em dia.".to_owned();
+    }
+    let mut parts: Vec<String> = Vec::new();
+    if !report.indexed.is_empty() {
+        parts.push(format!(
+            "{} documento(s) novo(s) indexado(s)",
+            report.indexed.len()
+        ));
+    }
+    if !report.changed.is_empty() {
+        parts.push(format!("{} alterado(s) no disco", report.changed.len()));
+    }
+    if !report.missing.is_empty() {
+        parts.push(format!("{} em falta no disco", report.missing.len()));
+    }
+    if !report.duplicates.is_empty() {
+        parts.push(format!("{} duplicado(s) ignorado(s)", report.duplicates.len()));
+    }
+    format!("Scan concluído: {}.", parts.join(" · "))
 }
 
 /// What the rail shows beside each page.
