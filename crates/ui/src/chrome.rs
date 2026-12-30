@@ -120,15 +120,6 @@ mod dyn_screen {
 }
 
 impl Chrome {
-    /// Build the chrome, opening on the screen the preferences name (or `initial`).
-    ///
-    /// The chrome's words are English; an application whose window speaks another
-    /// language calls [`Chrome::with_labels`] instead.
-    #[must_use]
-    pub fn new<S: Screen>(meta: AppMeta, initial: S, prefs: &WindowPrefs) -> Self {
-        Self::with_labels(meta, initial, prefs, Labels::ENGLISH)
-    }
-
     /// Build the chrome with the application's own words.
     #[must_use]
     pub fn with_labels<S: Screen>(meta: AppMeta, initial: S, prefs: &WindowPrefs, labels: Labels) -> Self {

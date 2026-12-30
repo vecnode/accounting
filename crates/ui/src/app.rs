@@ -17,6 +17,7 @@ use accounting_store::risk::RiskLevel;
 use vn_core::notice::Notice;
 use vn_shell::meta::AppMeta;
 use vn_shell::prefs::WindowPrefs;
+use vn_ui::labels::Labels;
 use vn_ui::screen::Screen;
 
 use crate::chrome::{Chrome, ShellEvent, View};
@@ -251,16 +252,28 @@ fn meta() -> AppMeta {
     }
 }
 
+/// The suite's English chrome words, with the theme switch's two labels capitalised to
+/// sit beside `Perfil`, `Scan` and the application title.
+const CHROME_LABELS: Labels = Labels {
+    theme_light: "Light",
+    theme_dark: "Dark",
+    dismiss: "dismiss",
+    close: "close",
+    privacy: "Data stays on this computer",
+    telemetry: "local only, no telemetry",
+};
+
 impl App {
     /// The chrome for a page and a palette.
     fn chrome_for(&self, page: Page, dark: bool) -> Chrome {
-        Chrome::new(
+        Chrome::with_labels(
             meta(),
             page,
             &WindowPrefs {
                 screen: page.slug().to_owned(),
                 dark,
             },
+            CHROME_LABELS,
         )
     }
 
