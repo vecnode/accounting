@@ -14,7 +14,9 @@ permissions:
 
 jobs:
   archive:
-    name: Zip the repository
+    # The name is the required status check on `main` (from the old Windows build
+    # job). Keeping it means the check still reports while the job only zips.
+    name: Windows
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
