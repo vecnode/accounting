@@ -1,6 +1,6 @@
 [package]
-name = "vnf-core"
-description = "vn-finance's deterministic domain: money, dates, rule packs, the obligation engine and the PDF reader"
+name = "accounting-core"
+description = "accounting's deterministic domain: money, dates, rule packs, the obligation engine and the PDF reader"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

@@ -7,10 +7,10 @@
 
 use std::path::Path;
 
-use vnf_core::rules::{EMBEDDED_PACKS, FreshnessStatus};
-use vnf_store::location::Env;
-use vnf_store::pack::PackOrigin;
-use vnf_ui::Session;
+use accounting_core::rules::{EMBEDDED_PACKS, FreshnessStatus};
+use accounting_store::location::Env;
+use accounting_store::pack::PackOrigin;
+use accounting_ui::Session;
 
 type Problem = Box<dyn std::error::Error>;
 
@@ -34,7 +34,7 @@ fn session_for(dir: &Path, pack: Option<&Path>, year: i64) -> Result<Session, Pr
     let pointed_at = pack.map(|pack| pack.display().to_string());
     let mut variables: Vec<(&str, &str)> = vec![("HOME", &home)];
     if let Some(pointed_at) = &pointed_at {
-        variables.push(("VN_FINANCE_RULES", pointed_at));
+        variables.push(("ACCOUNTING_RULES", pointed_at));
     }
     let env = Env::for_test(&variables, false);
     Ok(Session::open_in(dir, &env, env!("CARGO_PKG_VERSION"), year)?)
@@ -69,13 +69,14 @@ fn a_pack_named_by_the_environment_is_the_one_the_window_runs_on() -> Result<(),
 /// A profile, so the agenda has something to be built from: an empty vault has no
 /// agenda, and a test that asserts nothing about one would pass for the wrong reason.
 fn seed_profile(session: &Session) -> Result<(), Problem> {
-    let profile = vnf_core::profile::create_default_profile(&vnf_core::profile::ProfileInput {
-        nif: "123456789".to_owned(),
-        name: "Pessoa Exemplo".to_owned(),
-        start_date: Some("2019-04-01".to_owned()),
-        iva_regime: Some(vnf_core::types::IvaRegime::Trimestral),
-        ..Default::default()
-    })?;
+    let profile =
+        accounting_core::profile::create_default_profile(&accounting_core::profile::ProfileInput {
+            nif: "123456789".to_owned(),
+            name: "Pessoa Exemplo".to_owned(),
+            start_date: Some("2019-04-01".to_owned()),
+            iva_regime: Some(accounting_core::types::IvaRegime::Trimestral),
+            ..Default::default()
+        })?;
     session.vault().save_profile(&profile)?;
     Ok(())
 }
@@ -105,7 +106,7 @@ fn a_year_without_a_pack_is_served_the_newest_one_and_says_so() -> Result<(), Pr
         model
             .agenda
             .iter()
-            .filter(|instance| instance.status != vnf_core::types::InstanceStatus::NotApplicable)
+            .filter(|instance| instance.status != accounting_core::types::InstanceStatus::NotApplicable)
             .all(|instance| instance.provisional),
         "every date in a year without a pack is provisional"
     );

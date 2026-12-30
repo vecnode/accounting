@@ -4,13 +4,13 @@
 //! is anything wrong or late; how much have I made and what is my share; and is the
 //! framework the agenda is built on still the one I declared.
 
+use accounting_core::estimate::PeriodTotals;
+use accounting_core::flags::{Flag, FlagSeverity};
+use accounting_core::money::{format_bp_as_percent, format_eur};
+use accounting_core::profile::ProblemLevel;
+use accounting_core::types::{CaeRole, IrsRegime, IvaRegime};
+use accounting_store::model::DashboardModel;
 use egui::Ui;
-use vnf_core::estimate::PeriodTotals;
-use vnf_core::flags::{Flag, FlagSeverity};
-use vnf_core::money::{format_bp_as_percent, format_eur};
-use vnf_core::profile::ProblemLevel;
-use vnf_core::types::{CaeRole, IrsRegime, IvaRegime};
-use vnf_store::model::DashboardModel;
 
 use crate::app::Page;
 use crate::pages::Action;
@@ -49,14 +49,15 @@ fn alert_strip(ui: &mut Ui, model: &DashboardModel) -> Option<Action> {
         .filter(|instance| {
             matches!(
                 instance.status,
-                vnf_core::types::InstanceStatus::Overdue | vnf_core::types::InstanceStatus::DueSoon
+                accounting_core::types::InstanceStatus::Overdue
+                    | accounting_core::types::InstanceStatus::DueSoon
             )
         })
         .count();
     let overdue = model
         .agenda
         .iter()
-        .filter(|instance| instance.status == vnf_core::types::InstanceStatus::Overdue)
+        .filter(|instance| instance.status == accounting_core::types::InstanceStatus::Overdue)
         .count();
 
     if summary.total == 0 {
@@ -366,7 +367,7 @@ fn framework(ui: &mut Ui, model: &DashboardModel, today: &str) {
         .map(|start| format!("Acompanhamento registado a partir de {start}"));
     let coefficient_small = format!(
         "Coeficiente registado no perfil: {}",
-        vnf_core::money::format_bp_as_coefficient(profile.irs.coefficient_bp)
+        accounting_core::money::format_bp_as_coefficient(profile.irs.coefficient_bp)
     );
     let secondary_text = secondary.join(" · ");
     let mut rows = vec![

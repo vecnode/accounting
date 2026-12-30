@@ -19,15 +19,17 @@ use std::path::PathBuf;
 
 use serde::{Deserialize, Serialize};
 
-use vnf_core::calendar::build_agenda;
-use vnf_core::dates::DateError;
-use vnf_core::estimate::{Invoice, QuarterReport, ReserveEstimate, estimate_reserve, quarter_report};
-use vnf_core::flags::{Flag, FlagInput, FlagSummary, compute_flags, pack_health_flags, summarise_flags};
-use vnf_core::profile::{ProfileProblem, default_cae, missing_profile_inputs, validate_profile};
-use vnf_core::rollover::PackDiff;
-use vnf_core::rules::{Freshness, PackSummary, constant_bp, freshness, summarise_pack};
-use vnf_core::sources::{CorpusProblem, SourceCheck, SourceState, check as check_corpus};
-use vnf_core::types::{
+use accounting_core::calendar::build_agenda;
+use accounting_core::dates::DateError;
+use accounting_core::estimate::{Invoice, QuarterReport, ReserveEstimate, estimate_reserve, quarter_report};
+use accounting_core::flags::{
+    Flag, FlagInput, FlagSummary, compute_flags, pack_health_flags, summarise_flags,
+};
+use accounting_core::profile::{ProfileProblem, default_cae, missing_profile_inputs, validate_profile};
+use accounting_core::rollover::PackDiff;
+use accounting_core::rules::{Freshness, PackSummary, constant_bp, freshness, summarise_pack};
+use accounting_core::sources::{CorpusProblem, SourceCheck, SourceState, check as check_corpus};
+use accounting_core::types::{
     AgendaOptions, CaeEntry, IrsRegime, IvaRegime, LoadedPack, ObligationInstance, ObligationRule,
     PackProblem, RuleSource, TaxProfile,
 };
@@ -331,7 +333,7 @@ impl CorpusView {
     pub fn has_errors(&self) -> bool {
         self.problems
             .iter()
-            .any(|problem| problem.level == vnf_core::types::ProblemLevel::Error)
+            .any(|problem| problem.level == accounting_core::types::ProblemLevel::Error)
     }
 }
 
@@ -630,8 +632,8 @@ fn irs_regime_name(regime: IrsRegime) -> &'static str {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use vnf_core::estimate::{InvoiceStatus, VatTreatment};
-    use vnf_core::rules::load_embedded;
+    use accounting_core::estimate::{InvoiceStatus, VatTreatment};
+    use accounting_core::rules::load_embedded;
 
     type Problem = Box<dyn std::error::Error>;
 
@@ -655,8 +657,8 @@ mod tests {
     }
 
     fn profile() -> Result<TaxProfile, Problem> {
-        Ok(vnf_core::profile::create_default_profile(
-            &vnf_core::profile::ProfileInput {
+        Ok(accounting_core::profile::create_default_profile(
+            &accounting_core::profile::ProfileInput {
                 nif: "123456789".to_owned(),
                 name: "Pessoa Exemplo".to_owned(),
                 start_date: Some("2019-04-01".to_owned()),
@@ -740,7 +742,7 @@ mod tests {
         assert_eq!(citation.passage_id, "art60-n1");
         assert_eq!(
             citation.state,
-            vnf_core::sources::SourceState::Absent,
+            accounting_core::sources::SourceState::Absent,
             "this corpus is not the folder that has the article"
         );
         assert_eq!(modelo3.confirmed(), 0);
@@ -881,7 +883,7 @@ mod tests {
         let target = before
             .agenda
             .iter()
-            .find(|instance| instance.status == vnf_core::types::InstanceStatus::Overdue)
+            .find(|instance| instance.status == accounting_core::types::InstanceStatus::Overdue)
             .ok_or("the fixture must have an overdue instance")?
             .id
             .clone();
@@ -892,7 +894,7 @@ mod tests {
             .iter()
             .find(|instance| instance.id == target)
             .ok_or("the instance must still be listed")?;
-        assert_eq!(marked.status, vnf_core::types::InstanceStatus::Done);
+        assert_eq!(marked.status, accounting_core::types::InstanceStatus::Done);
         Ok(())
     }
 

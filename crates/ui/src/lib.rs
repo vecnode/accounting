@@ -1,4 +1,4 @@
-//! vn-finance's interface: the eleven pages, the session and the brand.
+//! accounting's interface: the eleven pages, the session and the brand.
 //!
 //! This crate draws and returns what it wants done; it never touches the vault. The
 //! loop is the browser panel's best property turned into a type: every write produces

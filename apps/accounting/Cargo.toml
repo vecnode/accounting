@@ -1,24 +1,27 @@
 [package]
-name = "vnfin"
-description = "vn-finance: a local-first Portuguese tax assistant, in one window"
+name = "accounting"
+description = "accounting: a local-first Portuguese tax assistant, in one window"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
 repository.workspace = true
+authors.workspace = true
+keywords.workspace = true
+categories.workspace = true
 publish = false
 
 [lints]
 workspace = true
 
 [[bin]]
-name = "vnfin"
+name = "accounting"
 path = "src/main.rs"
 
 [dependencies]
-vnf-core = { workspace = true }
-vnf-store = { workspace = true }
-vnf-ui = { workspace = true }
+accounting-core = { workspace = true }
+accounting-store = { workspace = true }
+accounting-ui = { workspace = true }
 # `clipboard` is named because `default-features = false` drops eframe's default
 # set, and without it Ctrl+C and every Copy button would silently do nothing.
 eframe = { workspace = true, features = ["default_fonts", "wgpu", "accesskit", "clipboard", "wayland", "x11"] }

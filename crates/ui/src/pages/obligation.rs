@@ -10,9 +10,9 @@
 //! It reads the model and writes nothing: the one write it can ask for is the same
 //! "Marcar tratada" the row has, through the same [`Action`].
 
+use accounting_core::types::{Authority, DueDateSource, ObligationInstance, SourceTier};
+use accounting_store::model::{DashboardModel, SourceRow};
 use egui::{Context, Ui};
-use vnf_core::types::{Authority, DueDateSource, ObligationInstance, SourceTier};
-use vnf_store::model::{DashboardModel, SourceRow};
 
 use crate::pages::Action;
 use crate::pages::agenda;

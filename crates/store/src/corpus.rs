@@ -1,6 +1,6 @@
 //! Reading the corpus folder into memory.
 //!
-//! The domain (`vnf_core::sources`) checks citations; this reads the bytes it checks
+//! The domain (`accounting_core::sources`) checks citations; this reads the bytes it checks
 //! them against. The two are kept apart on purpose: the check is a function of values
 //! and can be tested without a directory, and this is the only place that decides a
 //! file on disk is one of the documents the pack cites.
@@ -13,7 +13,7 @@
 
 use std::path::{Path, PathBuf};
 
-use vnf_core::sources::Corpus;
+use accounting_core::sources::Corpus;
 
 use crate::{StoreError, io_error};
 

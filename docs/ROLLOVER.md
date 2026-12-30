@@ -63,7 +63,7 @@ carried forward is a rule **not** confirmed.
    corpus check and the privacy scan over the sources all have an opinion. Two of those
    fixtures follow the pack by construction: `golden/rules.json` pins its checksum, version
    and `todo`, and `golden/calendar.json` a digest over every agenda instance. A new pack
-   therefore means re-baselining them — `UPDATE_GOLDEN=1 cargo test -p vnf-core --test
+   therefore means re-baselining them — `UPDATE_GOLDEN=1 cargo test -p accounting-core --test
    golden` — and reading that diff rather than accepting it: every line of it is a date or
    a page somebody will now read differently. `crates/core/tests/golden/README.md` says
    what the run may and may not touch.

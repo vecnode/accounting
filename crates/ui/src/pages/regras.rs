@@ -4,14 +4,14 @@
 //! A number on the IVA page traces back to a constant, the constant to a source, and
 //! the source to a URL with a retrieval date.
 
+use accounting_core::money::format_bp_as_percent;
+use accounting_core::rollover::PackDiff;
+use accounting_core::rules::FreshnessStatus;
+use accounting_core::sources::SourceState;
+use accounting_core::types::{PeriodicityType, ProblemLevel, SourceTier, Verification};
+use accounting_store::model::{CorpusView, DashboardModel};
+use accounting_store::pack::PackOrigin;
 use egui::Ui;
-use vnf_core::money::format_bp_as_percent;
-use vnf_core::rollover::PackDiff;
-use vnf_core::rules::FreshnessStatus;
-use vnf_core::sources::SourceState;
-use vnf_core::types::{PeriodicityType, ProblemLevel, SourceTier, Verification};
-use vnf_store::model::{CorpusView, DashboardModel};
-use vnf_store::pack::PackOrigin;
 
 use crate::pages::Action;
 use crate::pages::cofre::bytes as human_bytes;
@@ -369,8 +369,8 @@ fn changes_section(ui: &mut Ui, changes: &PackDiff) {
                     format!(
                         "{}: {} → {}",
                         change.id,
-                        vnf_core::rollover::verification_label(change.from),
-                        vnf_core::rollover::verification_label(change.to)
+                        accounting_core::rollover::verification_label(change.from),
+                        accounting_core::rollover::verification_label(change.to)
                     )
                 })
                 .collect(),

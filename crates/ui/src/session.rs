@@ -7,15 +7,17 @@
 
 use std::path::PathBuf;
 
-use vn_platform::instance::InstanceGuard;
-use vnf_core::rollover::PackDiff;
-use vnf_core::rules::PackError;
-use vnf_core::types::LoadedPack;
-use vnf_store::location::{Env, VaultLocationSource, resolve_vault_location, vault_pointer_path};
-use vnf_store::model::{DashboardModel, ModelConfig, ModelError, build_model};
-use vnf_store::pack::{PackOrigin, PackResolution, PackSearch, resolve_pack};
-use vnf_store::risk::{RiskLevel, check_data_dir_risk};
-use vnf_store::{CorpusLoad, StoreError, Vault};
+use accounting_core::rollover::PackDiff;
+use accounting_core::rules::PackError;
+use accounting_core::types::LoadedPack;
+use accounting_store::location::{
+    Env, ResolvedVault, VaultLocationSource, absolute, resolve_vault_location, vault_pointer_path,
+};
+use accounting_store::model::{DashboardModel, ModelConfig, ModelError, build_model};
+use accounting_store::pack::{PackOrigin, PackResolution, PackSearch, resolve_pack};
+use accounting_store::risk::{RiskLevel, check_data_dir_risk};
+use accounting_store::{CorpusLoad, StoreError, Vault};
+use vn_platform::instance::{InstanceGuard, LockError};
 
 /// Why the window could not open a vault.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -49,11 +51,14 @@ pub struct Session {
     corpus: CorpusLoad,
     /// What moved between the pack in use and the one compiled in.
     changes: Option<PackDiff>,
-    env: Env,
     /// Held for the lifetime of the window; dropping it releases the vault.
     _lock: InstanceGuard,
     version: String,
     runtime: String,
+    /// Where the vault folder came from, fixed when the window opened.
+    source: VaultLocationSource,
+    /// The pointer file that belongs to the location in use.
+    pointer_file: PathBuf,
 }
 
 impl Session {
@@ -67,16 +72,17 @@ impl Session {
     ///
     /// [`OpenError`] when the folder is refused, already held by another window, or
     /// cannot be read, and when no rule pack at all can be loaded.
-    pub fn open(version: &str, year: i64) -> Result<Self, OpenError> {
+    pub fn open(explicit: Option<&std::path::Path>, version: &str, year: i64) -> Result<Self, OpenError> {
         let env = Env::from_process();
-        let resolved = resolve_vault_location(None, &env);
+        let resolved = resolve_vault_location(explicit, &env);
         let risk = check_data_dir_risk(&resolved.dir);
         if risk.level == RiskLevel::Fatal
+            && !env.allow_in_repo()
             && let Some(message) = risk.message
         {
             return Err(OpenError::Refused(message));
         }
-        Self::open_in(&resolved.dir, &env, version, year)
+        Self::open_resolved(resolved, &env, version, year)
     }
 
     /// Open a named folder, which is what a test does.
@@ -86,16 +92,39 @@ impl Session {
     /// [`OpenError`] when the folder cannot be created, is already held by another
     /// window, cannot be read, or when no rule pack at all can be loaded.
     pub fn open_in(dir: &std::path::Path, env: &Env, version: &str, year: i64) -> Result<Self, OpenError> {
+        let resolved = ResolvedVault {
+            dir: absolute(dir),
+            source: VaultLocationSource::Flag,
+            pointer_path: vault_pointer_path(env),
+            pointer: None,
+        };
+        Self::open_resolved(resolved, env, version, year)
+    }
+
+    /// Open the vault a resolved location names.
+    fn open_resolved(
+        resolved: ResolvedVault,
+        env: &Env,
+        version: &str,
+        year: i64,
+    ) -> Result<Self, OpenError> {
+        let dir = resolved.dir.as_path();
         std::fs::create_dir_all(dir)
             .map_err(|error| OpenError::Store(format!("{}: {error}", dir.display())))?;
-        let lock = InstanceGuard::acquire(dir).map_err(|error| OpenError::Locked(error.to_string()))?;
+        let lock = InstanceGuard::acquire(dir).map_err(|error| match error {
+            LockError::Held => OpenError::Locked(format!(
+                "{}: o cofre já está aberto noutra janela.",
+                dir.display()
+            )),
+            LockError::Io(io) => OpenError::Locked(format!("{}: {io}", dir.display())),
+        })?;
         let vault = Vault::new(dir);
         vault
             .ensure()
             .map_err(|error| OpenError::Store(error.to_string()))?;
         // A failed audit line is not a reason to refuse to open: the vault is still
         // readable, and the person can see the window.
-        let _ = vault.append_audit("vault.opened", Some("janela"), &vnf_store::now_iso8601());
+        let _ = vault.append_audit("vault.opened", Some("janela"), &accounting_store::now_iso8601());
         let exe_dir = std::env::current_exe()
             .ok()
             .and_then(|exe| exe.parent().map(std::path::Path::to_path_buf));
@@ -112,7 +141,7 @@ impl Session {
         // application and do not change while the window is open. A folder that cannot
         // be read costs the checks, not the window.
         let corpus = match pack.sources_dir.as_deref() {
-            Some(dir) => vnf_store::corpus::read_corpus(dir).unwrap_or_else(|error| CorpusLoad {
+            Some(dir) => accounting_store::corpus::read_corpus(dir).unwrap_or_else(|error| CorpusLoad {
                 root: Some(dir.to_path_buf()),
                 notes: vec![error.to_string()],
                 ..CorpusLoad::none()
@@ -122,9 +151,9 @@ impl Session {
         // A pack the application was given is compared with the one it was built with,
         // so the Regras page can say what moved. The comparison is the domain's own
         // function, the one `cargo xtask rules diff` prints.
-        let changes = match vnf_core::rules::load_embedded() {
+        let changes = match accounting_core::rules::load_embedded() {
             Ok(embedded) if embedded.checksum != pack.loaded.checksum => {
-                Some(vnf_core::rollover::diff(&embedded.pack, &pack.loaded.pack))
+                Some(accounting_core::rollover::diff(&embedded.pack, &pack.loaded.pack))
             }
             _ => None,
         };
@@ -133,10 +162,11 @@ impl Session {
             pack,
             corpus,
             changes,
-            env: env.clone(),
             _lock: lock,
             version: version.to_owned(),
             runtime: runtime_line(),
+            source: resolved.source,
+            pointer_file: resolved.pointer_path,
         })
     }
 
@@ -161,13 +191,13 @@ impl Session {
     /// Where the folder came from.
     #[must_use]
     pub fn data_dir_source(&self) -> VaultLocationSource {
-        resolve_vault_location(None, &self.env).source
+        self.source
     }
 
     /// The pointer file that remembers a chosen folder.
     #[must_use]
     pub fn pointer_path(&self) -> PathBuf {
-        vault_pointer_path(&self.env)
+        self.pointer_file.clone()
     }
 
     /// The application's version.

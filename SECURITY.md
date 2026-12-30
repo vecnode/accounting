@@ -37,7 +37,7 @@ have a security report and would like a private channel, with no details in it.
 
 What makes a report easy to act on:
 
-- the version you tested (`vnfin` shows it on the Diagnóstico page, and
+- the version you tested (`accounting` shows it on the Diagnóstico page, and
   `git rev-parse HEAD` for the commit), and the rule-pack version it reported;
 - your operating system;
 - what you did, what you expected, and what happened;
@@ -96,7 +96,7 @@ Two things are versioned separately from the code:
 - **the rule pack** (`assets/rules/pt/2026.json`, shipped as `rules/pt/2026.json` beside
   the binary), which carries its own `packVersion`, checksum and per-value provenance,
   and shows on the Regras & fontes page;
-- **the vault format**, which is the file layout under `~/.vn-finance`. It has not
+- **the vault format**, which is the file layout under `~/.accounting`. It has not
   changed across the port from TypeScript to Rust, and a folder from the older
   implementation opens in this one unchanged.
 

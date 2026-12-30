@@ -5,10 +5,10 @@
 //! something looks wrong, everything that decides what the application believes is on
 //! one screen, with the value it is using.
 
+use accounting_core::money::format_bp_as_coefficient;
+use accounting_core::types::{CaeRole, IrsRegime, IvaRegime};
+use accounting_store::model::DashboardModel;
 use egui::Ui;
-use vnf_core::money::format_bp_as_coefficient;
-use vnf_core::types::{CaeRole, IrsRegime, IvaRegime};
-use vnf_store::model::DashboardModel;
 
 use crate::pages::Action;
 use crate::pages::regras::origin_label;
@@ -22,7 +22,7 @@ pub fn show(ui: &mut Ui, model: &DashboardModel) -> Option<Action> {
         ui,
         "Diagnóstico",
         Some(&format!(
-            "vn-finance {} · {}",
+            "accounting {} · {}",
             model.meta.version, model.meta.runtime
         )),
         Some(
@@ -132,7 +132,7 @@ pub fn show(ui: &mut Ui, model: &DashboardModel) -> Option<Action> {
         widgets::card(ui, |ui| {
             widgets::micro_label(ui, "problemas no perfil", theme::palette(ui.ctx()).text_3);
             for problem in &model.profile_problems {
-                let tone = if problem.level == vnf_core::profile::ProblemLevel::Error {
+                let tone = if problem.level == accounting_core::profile::ProblemLevel::Error {
                     Tone::Danger
                 } else {
                     Tone::Warn
@@ -140,7 +140,7 @@ pub fn show(ui: &mut Ui, model: &DashboardModel) -> Option<Action> {
                 ui.horizontal_wrapped(|ui| {
                     widgets::severity(
                         ui,
-                        if problem.level == vnf_core::profile::ProblemLevel::Error {
+                        if problem.level == accounting_core::profile::ProblemLevel::Error {
                             "erro"
                         } else {
                             "aviso"

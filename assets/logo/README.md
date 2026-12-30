@@ -1,13 +1,13 @@
-# The vn-finance mark
+# The accounting mark
 
-![The vn-finance brand sheet](contact-sheet.png)
+![The accounting brand sheet](contact-sheet.png)
 
 A girdled crystal, shared with every application in the vecnode/vn suite. The lines are
 vn-launcher's; the colour inside is finance's.
 
 The suite keeps one mark and changes one thing per application: the **inlay**, the colour
 that fills the facets. vn-launcher leaves it empty, vn-ranger fills it with ember,
-vn-finance fills it with cobalt.
+accounting fills it with cobalt.
 
 This file is the quick guide. [`BRAND.md`](BRAND.md) is the design record —
 construction, clear space, minimum sizes, contrast and usage rules. [`MANIFEST.toml`](MANIFEST.toml)
@@ -55,10 +55,10 @@ where the colour is bright enough that ink has to carry the label. Cobalt on ink
 
 | Family | For |
 |---|---|
-| `vn-finance.svg`, `vn-finance-<size>.png` | Light backgrounds. Ink linework, cobalt inlay, transparent elsewhere. |
-| `vn-finance-white.svg`, `vn-finance-white-<size>.png` | Dark backgrounds. White linework, cobalt inlay, transparent elsewhere. |
-| `vn-finance-app.svg`, `vn-finance-app-<size>.png` | An application icon: the mark on the suite's ink tile, with white ridges. |
-| `vn-finance-app.rgba` | 64×64 unmultiplied RGBA for `egui::IconData`, embedded with `include_bytes!`. |
+| `accounting.svg`, `accounting-<size>.png` | Light backgrounds. Ink linework, cobalt inlay, transparent elsewhere. |
+| `accounting-white.svg`, `accounting-white-<size>.png` | Dark backgrounds. White linework, cobalt inlay, transparent elsewhere. |
+| `accounting-app.svg`, `accounting-app-<size>.png` | An application icon: the mark on the suite's ink tile, with white ridges. |
+| `accounting-app.rgba` | 64×64 unmultiplied RGBA for `egui::IconData`, embedded with `include_bytes!`. |
 
 ## Sizes
 
@@ -79,15 +79,15 @@ ember does: a dark inlay under dark linework loses its hue before a bright one d
 24 pixels the bare mark is a dark hexagonal blob with a hint of blue in it, which is
 about as much as any six-line mark can say at that size.
 
-Where a small icon has to be recognisable, use `vn-finance-app-16.png`: the ink tile
+Where a small icon has to be recognisable, use `accounting-app-16.png`: the ink tile
 gives the eye a solid silhouette to hold on to, and the cobalt gives it a colour to find.
 The bare mark is specified from **32 px** up; the tile from 16 px.
 
 ## The application icon
 
-`vn-finance-app.rgba` is 64×64 unmultiplied RGBA, exactly the three fields
+`accounting-app.rgba` is 64×64 unmultiplied RGBA, exactly the three fields
 `egui::IconData` takes. `crates/ui/src/brand.rs` embeds it as `brand::TILE`, the window
-icon in `apps/vnfin/src/main.rs` is built from the same constant, and the header paints
+icon in `apps/accounting/src/main.rs` is built from the same constant, and the header paints
 the same texture — so the title bar and the window cannot disagree, and putting an icon
 on both costs the application no image decoder.
 
@@ -109,7 +109,7 @@ variant or a gradient in a different direction.
 |---|---|
 | vn-launcher | none |
 | vn-ranger | ember `#F26A21` |
-| vn-finance | cobalt `#1D4ED8` |
+| accounting | cobalt `#1D4ED8` |
 
 ## Regenerating
 
@@ -119,9 +119,9 @@ The SVGs are the source of truth. The PNGs and the `.rgba` are generated:
    any SVG rasteriser) onto a transparent canvas.
 2. For the application tile, keep the ink rounded square; only the corners are
    transparent.
-3. Decode `vn-finance-app-64.png` to unmultiplied RGBA and write the 16,384 raw bytes to
-   `vn-finance-app.rgba`; decode `vn-finance-white-64.png` the same way to
-   `vn-finance-white.rgba`.
+3. Decode `accounting-app-64.png` to unmultiplied RGBA and write the 16,384 raw bytes to
+   `accounting-app.rgba`; decode `accounting-white-64.png` the same way to
+   `accounting-white.rgba`.
 4. Regenerate `contact-sheet.png` and `MANIFEST.toml`, and keep `crates/ui/src/brand.rs`
    in step with the tiles; this directory is the distribution copy, not the drawing code.
 

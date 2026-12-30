@@ -20,9 +20,9 @@ pub mod regras;
 pub mod seguranca_social;
 pub mod sobre;
 
+use accounting_core::profile::ProfileDraft;
 use egui::Ui;
 use vn_ui::screen::Screen;
-use vnf_core::profile::ProfileDraft;
 
 use crate::app::Page;
 use crate::widgets;
@@ -76,12 +76,12 @@ pub enum Action {
     /// Register the invoice the form is confirming.
     SaveReceipt {
         /// What the person confirmed.
-        confirmation: Box<vnf_core::receipt::ReceiptConfirmation>,
+        confirmation: Box<accounting_core::receipt::ReceiptConfirmation>,
     },
     /// Close the receipt form without registering anything.
     CloseReceipt,
     /// Draw the window in another palette, and remember the choice.
-    SetTheme(vnf_store::settings::Theme),
+    SetTheme(accounting_store::settings::Theme),
     /// Open one obligation's detail: its legal basis, its sources and what to keep.
     OpenObligation {
         /// The instance id.

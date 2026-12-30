@@ -6,9 +6,9 @@
 
 use egui::Ui;
 
-use vnf_core::estimate::SsBaseLimit;
-use vnf_core::money::{format_bp_as_percent, format_eur};
-use vnf_store::model::DashboardModel;
+use accounting_core::estimate::SsBaseLimit;
+use accounting_core::money::{format_bp_as_percent, format_eur};
+use accounting_store::model::DashboardModel;
 
 use crate::pages::Action;
 use crate::pages::painel::current_quarter;

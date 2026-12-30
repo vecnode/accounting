@@ -12,8 +12,8 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 
-use vnf_core::estimate::Invoice;
-use vnf_core::types::TaxProfile;
+use accounting_core::estimate::Invoice;
+use accounting_core::types::TaxProfile;
 
 use crate::documents::{DocumentEntry, DocumentMeta, base_name, sanitise_document_name, stored_name};
 use crate::place::{
@@ -801,15 +801,15 @@ fn entry_from_value(value: &Value) -> Option<DocumentEntry> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use vnf_core::estimate::{InvoiceStatus, VatTreatment};
+    use accounting_core::estimate::{InvoiceStatus, VatTreatment};
 
     type Problem = Box<dyn std::error::Error>;
 
     const AT: &str = "2026-09-20T10:00:00.000Z";
 
     fn profile() -> Result<TaxProfile, Problem> {
-        Ok(vnf_core::profile::create_default_profile(
-            &vnf_core::profile::ProfileInput {
+        Ok(accounting_core::profile::create_default_profile(
+            &accounting_core::profile::ProfileInput {
                 nif: "123456789".to_owned(),
                 name: "Pessoa Exemplo".to_owned(),
                 ..Default::default()

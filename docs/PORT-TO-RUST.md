@@ -1,4 +1,4 @@
-# Porting vn-finance to pure Rust + egui
+# Porting accounting to pure Rust + egui
 
 The plan this repository is being built from, and the record of what is done. It
 supersedes `ROADMAP.md` M6: the desktop application is a Rust rewrite, not a Tauri
@@ -8,29 +8,30 @@ wrap.
 
 | Decision | Choice | Why |
 | --- | --- | --- |
-| Assistant layer | **dropped** | The rule pack is a reviewed repository artifact. Dropping the layer removes TLS, AES-GCM and scrypt from the tree, and lets CI *prove* the binary has no socket. |
+| Assistant layer | **dropped** | The rule pack is a reviewed repository artifact. Dropping the layer removes TLS, AES-GCM and scrypt from the tree, and lets the local gate *prove* the binary has no socket. |
 | Interfaces | **one GUI binary**, no CLI | The browser panel was always the primary interface; `doctor`, `agenda` and `estimate` are pages. `--json`, `ledger import`, `vault add` and `estimate --despesas` retire with the console. |
 | Repository | **same repo**, root Cargo workspace | `src/` stays as the reference implementation and the golden-fixture generator until the cutover. |
 | Licence | **AGPL-3.0-only** | Matches vn-ranger. |
 | Navigation | **sidebar**, no URL | A `Page` enum, the last page remembered, `--page <id>` for a shortcut. Deep links and the back button were browser properties. |
-| Vault | **unchanged on disk** | An existing `~/.vn-finance` opens as-is. That is what makes the port abandonable at any point. |
+| Vault | **unchanged on disk** | An existing vault opens as-is; a pre-rename `~/.vn-finance` folder is moved to `~/.accounting` on first use when possible. That is what makes the port abandonable at any point. |
 
 ## End state
 
-One `vnfin` binary per platform. No runtime, no browser, no port, no token, no
-network listener. The same ten pages, the same Portuguese copy, the same numbers,
-light and dark following the OS. Release archives carry `vnfin`, README, LICENSE,
-THIRD-PARTY-NOTICES and SHA256SUMS, built by CI on tag for Windows, Linux and
-macOS.
+One `accounting` binary per platform. No runtime, no browser, no port, no token, no
+network listener. The same pages, the same Portuguese copy, the same numbers,
+light and dark following the OS. At the time of the port, release archives carried
+`accounting`, README, LICENSE, THIRD-PARTY-NOTICES and SHA256SUMS built on tag.
+Since then GitHub Actions has been reduced to zipping the repository: no executable
+is built by CI for now.
 
 ## Architecture
 
 ```
-crates/core   vnf-core    pure domain: no I/O, no clock, no environment
-crates/store  vnf-store   vault I/O, locations, atomic writes, the view model
-crates/ui     vnf-ui      egui: theme, fonts, widgets, icons, the ten pages
-apps/vnfin    vnfin       the window, the action loop, "today in Lisbon"
-xtask                     cargo xtask ci — exactly what CI runs
+crates/core   accounting-core    pure domain: no I/O, no clock, no environment
+crates/store  accounting-store   vault I/O, locations, atomic writes, the view model
+crates/ui     accounting-ui      egui: theme, fonts, widgets, icons, the ten pages
+apps/accounting    accounting       the window, the action loop, "today in Lisbon"
+xtask                     cargo xtask ci — the local gate
 ```
 
 `core` depends on `serde`/`sha2` only. `ui` draws and returns `Action`s; the app
@@ -52,7 +53,7 @@ browser panel's "every write returns the whole model" turned into a type.
 
 `profile.json`, `ledger/invoices.jsonl`, `obligations/completions.jsonl`,
 `audit/audit.jsonl`, `documents/index.json`, `documents/<sha12>-<name>` and
-`~/.vn-finance/vault-location.json` keep their exact shapes — camelCase keys, and
+`~/.accounting/vault-location.json` keep their exact shapes — camelCase keys, and
 `serde` **must not** deny unknown fields, because that JSON is a contract with
 every vault already in existence.
 
@@ -118,8 +119,8 @@ trimestral, today 2026-09-20) yields **74 instances** — 7 `not_applicable`, 45
 | M1 | `money`, `dates`, `nif`, `countries` + the golden harness | **done** |
 | M2 | `types`, `rules` (pack embedded and validated), `conditions`, `calendar` | **done** |
 | M3 | `profile`, `estimate`, `flags` | **done** |
-| M4 | `vnf-store`: vault, locations, atomic writes, lock, view model | **done** |
-| M5 | `vnf-ui`: theme (27 tokens × light/dark), fonts, icons, widgets, Resumo | **done** |
+| M4 | `accounting-store`: vault, locations, atomic writes, lock, view model | **done** |
+| M5 | `accounting-ui`: theme (27 tokens × light/dark), fonts, icons, widgets, Resumo | **done** |
 | M6 | the other nine pages, the profile modal, onboarding, the vault chooser | **done** |
 | M7 | `pdf` + `receipt` + fixtures, the receipt flow, the invoice form | **done** |
 | M8 | release workflow for three platforms, THIRD-PARTY-NOTICES, docs rewrite, cutover | **done** |
@@ -171,14 +172,14 @@ Two more things the harness caught:
   place a rate is written down, so the test now reads it and asserts it is
   positive, rather than repeating a remembered figure.
 - **A flag detail that quotes a CLI command.** The art. 53.º flag tells the person
-  to run `vnfin init --turnover-ano-anterior`. That command will not exist after
+  to run `accounting init --turnover-ano-anterior`. That command will not exist after
   the cutover, but rewriting it now would have diverged from the reference and
   weakened the comparison. It is reproduced verbatim and listed below for the text
   sweep.
 
 ### What M4 cleared
 
-`vnf-store` is the only crate that touches the filesystem: location resolution with
+`accounting-store` is the only crate that touches the filesystem: location resolution with
 the reference's precedence, the data-dir risk check, atomic writes, the append-only
 ledgers, the document archive, an advisory lock, and `build_model` — the view model
 the window will render.
@@ -215,10 +216,10 @@ Two deliberate divergences, both recorded rather than silent:
 
 ### What M5 cleared
 
-The window exists. `vnf-ui` carries the palette (27 tokens × two modes, with the four
+The window exists. `accounting-ui` carries the palette (27 tokens × two modes, with the four
 contrast defects fixed and asserted), the type scale, the eleven line icons drawn with
 the painter, fourteen widget builders taken from the stylesheet's own measurements,
-the rail with its counters, the header, and the Resumo page with real figures. `vnfin`
+the rail with its counters, the header, and the Resumo page with real figures. `accounting`
 opens it, reads the clock for Europe/Lisbon, opens the vault, and writes the audit
 line.
 
@@ -231,7 +232,7 @@ Three things are worth recording:
 - **"It draws" is a test.** `crates/ui/tests/render.rs` runs one real egui pass per
   page through `Context::run_ui` — no window, no GPU, no display — and asserts each
   page produced its shapes, in both palettes, from a real vault the test seeded. That
-  runs in CI on three platforms. What it cannot judge is whether it looks right; what
+  runs in the local gate. What it cannot judge is whether it looks right; what
   it catches is a page that panics, a width that goes negative, or a model field read
   when it is empty.
 - **The window was also opened for real**, against a temporary vault: it stayed up,
@@ -379,9 +380,9 @@ the moment `src/` is deleted:
 
 | Where | Says | Should say |
 | --- | --- | --- |
-| `flags.rs`, `ART53_NO_TURNOVER_INPUT` | "Regista-o com `vnfin init --turnover-ano-anterior <valor>` ou editando o perfil no cofre." | point at the Perfil form only |
+| `flags.rs`, `ART53_NO_TURNOVER_INPUT` | "Regista-o com `accounting init --turnover-ano-anterior <valor>` ou editando o perfil no cofre." | point at the Perfil form only |
 | `profile.rs`, twelve-month warning | "Segurança Social Social Direta" (a duplicated word) | "Segurança Social Direta" |
-| `flags.rs` — anywhere else a `vnfin` subcommand is quoted | — | grep `vnfin` across `crates/` |
+| `flags.rs` — anywhere else a `accounting` subcommand is quoted | — | grep `accounting` across `crates/` |
 
 The first two change a golden fixture, so they are one edit each plus a
 regenerated fixture, done once nothing needs to match the reference any more.
@@ -403,16 +404,13 @@ What replaced them:
   `cargo xtask ci`, so a dependency change that nobody documented fails the gate. A
   hand-written licence list drifts the first time a dependency changes, and a licence
   file that has drifted is worse than none: it is a claim nobody checked.
-- **`.github/workflows/release.yml`** builds three artefacts, each shaped for the
-  platform that will run it: Windows with `+crt-static` (verified: the binary has no
-  import of `vcruntime140`, `msvcp140` or `ucrtbase`, so it runs on a machine with no
-  redistributable installed), macOS as one universal binary fused with `lipo` from both
-  architectures, and Linux on `ubuntu-22.04` so the glibc it needs is the one an LTS
-  has. Each archive carries `LICENSE`, `THIRD-PARTY-NOTICES.md` and `README.md` beside
-  the binary, plus a `.sha256`. Publishing is gated on the same `ci.yml`, through
-  `workflow_call`.
+- **`.github/workflows/release.yml`** at port time built three platform artefacts and
+  gated publication on the same `ci.yml`. It has since been reduced to attaching a zip
+  of the repository to the release; `.github/workflows/ci.yml` only zips the repository
+  and uploads it as an artifact. GitHub Actions builds nothing for now; the gate is
+  `cargo xtask ci`, run locally.
 - **`scripts/run.bat`** used to start a server, read its tokenised address out of a log file and
-  hand it to Chrome. It now finds `vnfin.exe` beside itself and runs it — which is the
+  hand it to Chrome. It now finds `accounting.exe` beside itself and runs it — which is the
   whole of what a double-click needs to do.
 - **`README.md`, `ARCHITECTURE.md`, `AGENTS.md`, `SECURITY.md`** rewritten for a window
   instead of a browser tab: the six promises (the fifth is now "does not open a single
@@ -426,7 +424,7 @@ Recorded here rather than discovered later:
 - **The vault chooser.** `location.rs` has the directory browser and the model carries
   the pointer path, but nothing opens a folder dialog: that needs a native file dialog,
   which is a dependency decision nobody has made. The vault can still be moved by
-  setting `VN_FINANCE_DATA_DIR` or by writing the pointer file.
+  setting `ACCOUNTING_DATA_DIR` or by writing the pointer file.
 - **Vendored fonts.** The window uses egui's built-in faces. Inter and JetBrains Mono
   are two OFL files and one registration call in `theme.rs`, and they would make the
   window match the design's type exactly.
@@ -446,6 +444,7 @@ receipt, an export — the crate to add is a writer (`lopdf`, MIT, pure Rust), w
 far smaller surface than a reader and answers the question that was actually asked. The
 reader here stays, and `deny.toml` would need no change.
 
-**`README.md` is in European Portuguese** and follows the shape of `vn-ranger`'s: the
-badge row, the build commands, the data folder, the documentation table. It is the
-user-facing document; `ARCHITECTURE.md`, `AGENTS.md` and this file stay in English.
+**`README.md` is in English.** The application and its interface remain in European
+Portuguese for the Portuguese tax system; the user-facing documentation follows the
+shape of `vn-ranger`'s README. `ARCHITECTURE.md`, `AGENTS.md` and this file are in
+English too.

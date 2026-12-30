@@ -1,4 +1,4 @@
-# Port notes — vn-finance on vn-core v0.3.0
+# Port notes — accounting on vn-core v0.3.0
 
 | | |
 | --- | --- |
@@ -10,7 +10,7 @@
 | Later | 0.1.9 moves the same tree to `v0.3.5`; the port record above is unchanged |
 
 The promise this port is held to is the one the application has always made: **no socket
-at all**. `cargo tree -p vnfin` contains no `ureq`, `rustls`, `reqwest`, `hyper`,
+at all**. `cargo tree -p accounting` contains no `ureq`, `rustls`, `reqwest`, `hyper`,
 `native-tls`, `openssl`, `curl` or `vn-net`, and `xtask` now refuses `vn-net` by name in
 `Cargo.lock` as well.
 
@@ -23,7 +23,7 @@ at all**. `cargo tree -p vnfin` contains no `ureq`, `rustls`, `reqwest`, `hyper`
 | `crates/ui/src/icons.rs` | 192 | `vn_ui::icons` |
 | `crates/store/src/atomic.rs` | 287 | `vn_platform::store::{write_atomic, JsonFile}` for the replace; the synced JSONL append stays in `vault.rs` because the suite has no append writer |
 | `crates/store/src/lock.rs` | 91 | `vn_platform::instance::InstanceGuard` |
-| `crates/store/src/clock.rs` | 99 | `vn_platform::store::now_unix_millis` + `vn_core::time::format_unix_millis` (one helper, `vnf_store::now_iso8601`) |
+| `crates/store/src/clock.rs` | 99 | `vn_platform::store::now_unix_millis` + `vn_core::time::format_unix_millis` (one helper, `accounting_store::now_iso8601`) |
 | `crates/store/src/location.rs` | 580 | `vn_platform::paths` for the writability probe; the vault's own pointer/remembered-folder contract moved to `crates/store/src/place.rs` (about 320 lines of policy, no directory chooser) |
 | `crates/ui/src/app.rs` — the chrome half | 445 removed, 236 added | `vn_shell::chrome::{Chrome, View, ShellEvent}` |
 | `crates/ui/src/brand.rs` — the drawing half | 47 removed, 32 added | `vn_ui::theme` and `vn_ui::brand`; only `TILE` (the window-icon bytes) and the `Brand` stay |
@@ -41,14 +41,14 @@ header string.
   repository's own by the two-consumer rule.
 - **The vault stays finance's:** `vault`, `model`, `pack`, `corpus`, `documents`, `risk`,
   `settings`. Its file shapes are the contract with the TypeScript reference.
-- **The Lisbon DST rule stays** in `apps/vnfin/src/clock.rs`: one city's rule is not a
+- **The Lisbon DST rule stays** in `apps/accounting/src/clock.rs`: one city's rule is not a
   suite primitive.
 - **`settings.json` keeps its shape** (`{ "theme": "dark" }`) and the default is still
   dark. `Theme` is unchanged, so an existing settings file opens as it did.
-- **The default vault folder is still `~/.vn-finance`** (`%USERPROFILE%\.vn-finance` on
-  Windows). `vn_platform::paths` supplies the writability probe and the platform data
-  folder as a fallback, but changing the default would be a migration rather than a
-  port. Every existing vault, including the one written by the reference, opens.
+- **The default vault folder is `~/.accounting`** (`%USERPROFILE%\.accounting` on
+  Windows), renamed with the application. A vault left at the pre-rename
+  `~/.vn-finance` is renamed on first use when possible, otherwise opened in place;
+  every existing vault, including the one written by the reference, still opens.
 - **The eleven pages are unchanged.** Their labels, subtitles, groups, icons and content
   are the same; `Page` now implements `vn_ui::screen::Screen` so the shell can draw them.
 
@@ -59,7 +59,7 @@ These are consequences of using the suite's chrome, not restyling done here:
 1. **The accent moved from the hand-written blue to the suite's tested `CRIMSON` family**
    — the accountant's family in `docs/UI.md`. The kit's contrast tests cover it; this
    repository no longer has a palette of its own to test.
-2. **The top bar is the suite's**: mark, `vn-finance`, the tagline
+2. **The top bar is the suite's**: mark, `accounting`, the tagline
    *"A local tax assistant."*, and a light/dark chip. The page header below it carries
    the page's label, subtitle and tools.
 3. **The profile button moved from the foot of the rail to the page header** (`Perfil`).
@@ -78,13 +78,13 @@ These are consequences of using the suite's chrome, not restyling done here:
 ## How it was verified
 
 - `cargo xtask ci` — see the gate's last lines in the port report.
-- `cargo tree -p vnfin` filtered for `ureq|rustls|reqwest|hyper|native-tls|openssl|curl|
+- `cargo tree -p accounting` filtered for `ureq|rustls|reqwest|hyper|native-tls|openssl|curl|
   isahc|surf|vn-net` is empty; `Cargo.lock` contains no `vn-net`.
-- `cargo test -p vnf-store --test legacy_vault` — the four tests over
+- `cargo test -p accounting-store --test legacy_vault` — the four tests over
   `crates/store/tests/fixtures/vault-ts/`, **unchanged**, pass: the reference's profile,
   both ledger lines, the completion, the audit trail, the document index, the archived
   bytes and the model built from them.
-- `cargo test -p vnf-ui --test render` — every page draws in both palettes, at the
+- `cargo test -p accounting-ui --test render` — every page draws in both palettes, at the
   smallest and the reviewed window, with and without a profile, through the real
   `Chrome`.
 - `cargo xtask rules scaffold|diff` still runs; the domain's own two functions were not

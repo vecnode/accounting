@@ -102,7 +102,8 @@ pub fn check_data_dir_risk(dir: &Path) -> DataDirRisk {
                 "o cofre não pode viver dentro do repositório da aplicação ({root}).\n  \
                  Caminho indicado: {given}\n  Os teus dados nunca devem estar a um `git add -A` \
                  de serem publicados.\n  Escolhe outra pasta (por omissão fica em \
-                 ~/.vn-finance)."
+                 ~/.accounting).\n  Em desenvolvimento, define ACCOUNTING_ALLOW_IN_REPO=1 \
+                 para aceitar esta pasta conscientemente."
             )),
         };
     }

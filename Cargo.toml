@@ -6,15 +6,14 @@ members = ["crates/*", "apps/*", "xtask"]
 # was an error telling you to pass `-p`. `xtask` is a helper the gate runs by name, so it
 # stays a member and out of the default set — and `--workspace`, which is what
 # `cargo xtask ci` passes, still reaches every crate.
-default-members = ["apps/vnfin"]
+default-members = ["apps/accounting"]
 
 [workspace.package]
 version = "0.1.9"
 edition = "2024"
 license = "AGPL-3.0-only"
 rust-version = "1.95"
-repository = "https://github.com/vecnode/vn-finance"
-homepage = "https://github.com/vecnode/vn-finance"
+repository = "https://github.com/vecnode/accounting"
 authors = ["vecnode"]
 keywords = ["tax", "portugal", "egui", "local-first"]
 categories = ["finance", "gui"]
@@ -39,9 +38,9 @@ redundant_else = "warn"
 semicolon_if_nothing_returned = "warn"
 
 [workspace.dependencies]
-vnf-core = { path = "crates/core" }
-vnf-store = { path = "crates/store" }
-vnf-ui = { path = "crates/ui" }
+accounting-core = { path = "crates/core" }
+accounting-store = { path = "crates/store" }
+accounting-ui = { path = "crates/ui" }
 
 # The shared foundation, by exact tag. A future bump edits this block and nothing else;
 # `vn-net` is deliberately absent — this application's promise is that there is no
@@ -65,7 +64,6 @@ unicode-normalization = "0.1.24"
 # applications in the suite look like the same suite and a widget written for one
 # compiles for the other.
 egui = "0.37.0"
-egui_extras = { version = "0.37.0", default-features = false }
 eframe = { version = "0.37.0", default-features = false }
 
 
@@ -78,9 +76,9 @@ opt-level = 1
 [profile.dev.package."*"]
 opt-level = 2
 
-# CI compiles without the development concessions and keeps enough debug info to
-# say where a failure was, while every dependency stays unoptimised so a check
-# costs seconds rather than minutes.
+# The gate's profile compiles without the development concessions and keeps enough
+# debug info to say where a failure was, while every dependency stays unoptimised
+# so a check costs seconds rather than minutes.
 [profile.ci]
 inherits = "dev"
 opt-level = 0
@@ -96,6 +94,6 @@ lto = "thin"
 codegen-units = 1
 strip = "debuginfo"
 # Money is integer cents, and an arithmetic overflow that wraps in silence is a
-# wrong figure nobody notices. The checked operations in `vnf-core` are the first
+# wrong figure nobody notices. The checked operations in `accounting-core` are the first
 # line; this is the second, and the cost on this workload is unmeasurable.
 overflow-checks = true

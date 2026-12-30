@@ -1,6 +1,6 @@
 # AGENTS.md — working in this repository
 
-Orientation for anyone (human or model) editing `vn-finance`. Read this first, then
+Orientation for anyone (human or model) editing `accounting`. Read this first, then
 `ARCHITECTURE.md` for the layer map. `README.md` is the user-facing document;
 `docs/` holds the domain, privacy and port material.
 
@@ -48,7 +48,7 @@ dashboard.
   model.
 - **The rule pack is the only place Portuguese tax law is written down.** Rates,
   coefficients and ceilings are read from `assets/rules/pt/<year>.json`, from disk first
-  (`VN_FINANCE_RULES`, then `rules/` beside the binary, then the repository's
+  (`ACCOUNTING_RULES`, then `rules/` beside the binary, then the repository's
   `assets/rules/` when running out of `target/`) with the newest year compiled in as the
   fallback. A missing value means the calculation is *refused*, never defaulted.
 - **No guessing personal inputs.** The NIF, the declared IVA regime, turnover and
@@ -62,11 +62,14 @@ dashboard.
 - **Money is integer cents, rates are integer basis points, dates are ISO
   `YYYY-MM-DD` strings.** Never floats for money.
 - **UI strings are European Portuguese, with correct accents.** `README.md` — the
-  user-facing document — is in European Portuguese too. Code comments and the
+  user-facing document — is in English, because the product is for the Portuguese
+  system but its documentation is read internationally. Code comments and the
   developer documents (`ARCHITECTURE.md`, this file, `docs/PORT-TO-RUST.md`) are in
-  English. A mojibake audit fails the build on a mangled accent.
-- **The vault never lives inside this repository.** The store refuses it outright,
-  and there is a test for that refusal.
+  English too. A mojibake audit fails the build on a mangled accent.
+- **The vault never lives inside this repository.** The store refuses it outright.
+  The only exception is the explicit development opt-in `ACCOUNTING_ALLOW_IN_REPO=1`;
+  the folder must then be ignored by git. Without it, a vault inside the checkout is
+  refused.
 
 ## Repo map
 
@@ -76,7 +79,7 @@ dashboard.
 | `crates/core/tests/golden/` | Parity fixtures generated from the TypeScript implementation, and the tests that assert them |
 | `crates/store/` | The vault: locations, atomic writes, append-only ledgers, the document index, the lock, the view model |
 | `crates/ui/` | The window: theme, widgets, icons, the mark, the eleven pages, the profile form, the receipt flow |
-| `apps/vnfin/` | The binary |
+| `apps/accounting/` | The binary |
 | `assets/logo/` | The mark: the three SVGs, the rendered PNGs at nine sizes, the two `.rgba` icons, `BRAND.md` the design record and `MANIFEST.toml` the digests |
 | `xtask/` | `cargo xtask ci` — the gate |
 | `assets/rules/pt/` | The versioned rule packs, one JSON file per year: constants, obligations, sources, verification status. Read from disk at startup and shipped beside the binary as `rules/`; the newest is also compiled in. |
@@ -86,32 +89,28 @@ dashboard.
 | `docs/` | Domain reference, privacy model, the port plan, `UI.md` — the window's own rules: palette, type scale, tables, figures, and the constraints a page has to keep — and `ROLLOVER.md`, the yearly checklist |
 | `PENDENTES.md` | The pack's open questions (`todo` in `assets/rules/pt/<year>.json`) in prose. Maintainer material: it is deliberately **not** shown in the window, and a core test fails if the two lists drift apart. |
 
-## Branches
+## Branches and CI
 
 - **`main`** is what ships, and it is **protected**: pull requests only, linear
-  history, no force pushes, no deletions. A pull request into it runs CI — and that is
-  the only place a change is gated: a push to `main` does not run it again, because a
-  rebase merge moves `main` to the commit the pull request already tested. A tag `v*` on
-  it runs the release workflow, which calls the same gate and then publishes one Windows
-  archive — the build the project actually runs.
-- **The gate runs on Windows**, the platform the release ships. It compiles and lints
-  the Linux and macOS targets explicitly, so a `#[cfg]` mistake is still caught; what
-  it does not do is *run* the tests on those platforms. That is a deliberate trade —
-  three full builds per pull request for a fact one runner can establish — and a
-  contributor on Linux or macOS runs the same `cargo xtask ci` themselves.
-- **`dev`** is where work happens. A push to it runs nothing at all — no workflow is
-  triggered by `on.push` to a branch any more — so a work-in-progress commit costs
-  nothing. Opening a pull request from `dev` to `main` runs the gate, which is where it
-  is enforced.
-- A release is cut by merging into `main`, seeing CI green, and tagging. Nothing reaches
-  `main` except through a pull request, including a workflow change.
+  history, no force pushes, no deletions. A pull request into it runs the GitHub
+  workflow, and so does a push to `main` or `dev`. **The GitHub workflow builds
+  nothing right now**: it zips the repository and uploads the zip as an artifact. It
+  does not compile, lint or test the Rust workspace.
+- **`cargo xtask ci` is the real gate**, and it runs locally on Windows. It formats,
+  lints with warnings denied, runs the whole test suite and runs the audits. A
+  contributor on Linux or macOS runs the same command. Do not assume GitHub has
+  verified a change: run the gate yourself before proposing it.
+- The `v*` tag release workflow also only zips the repository and attaches that source
+  archive to the GitHub release. No executable is built or published by CI for now.
+- A release is cut by merging into `main` and tagging. Nothing reaches `main` except
+  through a pull request, including a workflow change.
 
 ## Commands
 
 ```bash
 cargo xtask ci        # the gate: fmt, clippy -D warnings, all tests, three audits
 cargo run --release   # build and open the window
-cargo build --release # build it without running  ->  target/release/vnfin
+cargo build --release # build it without running  ->  target/release/accounting
 cargo test --workspace                                    # the tests alone
 cargo xtask rules scaffold --from 2026 --to 2027          # start next year's pack
 cargo xtask rules diff 2026 2027                          # what changed between two
@@ -124,18 +123,23 @@ constants, collect the documents, read the diff.
 
 Notes:
 
-- **`apps/vnfin` is the workspace's default member.** `cargo build --release` and
+- **`apps/accounting` is the workspace's default member.** `cargo build --release` and
   `cargo run --release` at the root build the application and not `xtask`, which is a
   helper that is only ever called by name (`cargo xtask …`). Building from inside
-  `apps/vnfin` is the same build, and `target/` stays at the root either way — one build
+  `apps/accounting` is the same build, and `target/` stays at the root either way — one build
   directory, not one per crate. The gate passes `--workspace`, so it still reaches every
   crate.
 - **A new test file is picked up automatically** (unlike the TypeScript suite, which
   listed its files by hand).
 - Rust 1.95 or newer; the toolchain file pins it.
 - This is developed on Windows; `pwsh` is the shell. The vault defaults to
-  `~/.vn-finance` (`%USERPROFILE%\.vn-finance`), and tests use `Env::for_test` so they
-  never write to the real home directory.
+  `~/.accounting` (`%USERPROFILE%\.accounting`), and tests use `Env::for_test` so they
+  never write to the real home directory. A pre-rename `~/.vn-finance` vault is renamed
+  on first use when possible and otherwise opened in place. The location can be chosen
+  with `--vault <folder>` or `ACCOUNTING_DATA_DIR`; `VN_FINANCE_*` spellings remain
+  accepted as fallbacks. If a restricted shell can only write inside the checkout, pass
+  a writable folder or set `ACCOUNTING_ALLOW_IN_REPO=1` for a deliberately ignored
+  development vault.
 - **Never edit source with `Get-Content -Raw | Set-Content` or a bare
   `[System.IO.File]::WriteAllText` in this shell.** Windows PowerShell reads UTF-8 as
   the ANSI code page and writes it back double-encoded, turning `exercício` into

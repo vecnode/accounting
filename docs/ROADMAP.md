@@ -34,7 +34,7 @@ published 2026 dates. ✔
 - Ship the bounded update flow as the way packs are maintained year to year: the
   assistant proposes values, a human confirms them, and every applied value carries
   its provenance.
-- Add a `pnpm`-free `vnfin rules --verify-urls` mode that re-fetches each source and
+- Add a `pnpm`-free `accounting rules --verify-urls` mode that re-fetches each source and
   reports which ones moved or disappeared.
 - Add the PT public-holiday list per year, so the engine's business-day adjustment
   stops being weekend-only. Holidays are never guessed.
@@ -42,7 +42,7 @@ published 2026 dates. ✔
   agree, or the rule must declare why they differ.
 
 **Exit criterion:** zero `TO CONFIRM` items in the pack without a recorded reason;
-`vnfin doctor` reports the verification ratio and no unverified rule is silently
+`accounting doctor` reports the verification ratio and no unverified rule is silently
 used.
 
 ---
@@ -116,8 +116,8 @@ deliberate omissions rather than letting them read as oversights.
 Two things followed from using it. **The folder is now chosen, not assumed**: on a
 first run with an empty vault the panel asks where the cofre should live, offers a
 navigator limited to directories, remembers the answer in
-`~/.vn-finance/vault-location.json` and can open the folder in the file manager —
-because `~/.vn-finance` is a folder the person who owns the data cannot find, and a
+`~/.accounting/vault-location.json` and can open the folder in the file manager —
+because `~/.accounting` is a folder the person who owns the data cannot find, and a
 data store nobody can find is a data store nobody backs up. And **the panel became
 a set of pages rather than one long scroll**: each subject has its own tab and its
 own address (`#painel`, `#agenda`, `#iva`, `#cofre`, …), so a tab can be linked and
@@ -156,7 +156,7 @@ as the command line.
   archive the PDF in the vault under its hash and register the invoice in the
   ledger — after the person confirms the reading in the panel. Nothing is
   uploaded, there is no OCR, and a document whose issuer is not the profile's NIF
-  is refused rather than recorded as income. CLI: `vnfin ledger import <pdf>`.
+  is refused rather than recorded as income. CLI: `accounting ledger import <pdf>`.
 - Still to do: SAF-T (PT) XML import of issued invoices, and e-fatura CSV/XML
   export import.
 - Still to do, and blocking the other direction: the **expense ledger**. Until it

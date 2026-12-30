@@ -4,8 +4,8 @@
 //! window cannot drift apart on the promise. Everything else here is the licence, the
 //! version, and where the source lives.
 
+use accounting_store::model::DashboardModel;
 use egui::Ui;
-use vnf_store::model::DashboardModel;
 
 use crate::pages::Action;
 use crate::theme;
@@ -15,7 +15,7 @@ use crate::widgets::{self, Def, Tone};
 pub const LICENCE: &str = "AGPL-3.0-only";
 
 /// Where the source lives.
-pub const REPOSITORY: &str = "https://github.com/vecnode/vn-finance";
+pub const REPOSITORY: &str = "https://github.com/vecnode/accounting";
 
 /// Draw the page.
 pub fn show(ui: &mut Ui, model: &DashboardModel) -> Option<Action> {
@@ -23,7 +23,7 @@ pub fn show(ui: &mut Ui, model: &DashboardModel) -> Option<Action> {
     widgets::section(
         ui,
         "Sobre",
-        Some(&format!("vn-finance {}", model.meta.version)),
+        Some(&format!("accounting {}", model.meta.version)),
         Some(
             "Um assistente fiscal local para trabalhadores independentes em Portugal. Calcula o que \
              a lei obriga e quanto deves reservar. Não substitui um contabilista e não fala com \

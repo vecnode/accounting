@@ -1,6 +1,6 @@
 [package]
 name = "xtask"
-description = "The repository's build harness: formatting, lints, tests and the audits CI runs"
+description = "The repository's local build harness: formatting, lints, tests and audits"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -18,4 +18,4 @@ serde_json = { workspace = true }
 # `rules scaffold` and `rules diff` call the domain's own two functions over a pack
 # rather than reimplementing them here: a second definition of "which dates carry
 # forward" would be a second way to be wrong.
-vnf-core = { workspace = true }
+accounting-core = { workspace = true }

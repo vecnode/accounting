@@ -1,13 +1,13 @@
-# The vn-finance mark
+# The accounting mark
 
-![vn-finance brand sheet](contact-sheet.png)
+![accounting brand sheet](contact-sheet.png)
 
 A girdled crystal, shared with every application in the vecnode/vn suite. The lines
 are vn-launcher's; the colour inside is finance's.
 
 The suite keeps one mark and changes one thing per application: the **inlay**, the
 colour that fills the facets. vn-launcher leaves it empty, vn-ranger fills it with
-ember, vn-finance fills it with cobalt. A new application gets the same crystal and a
+ember, accounting fills it with cobalt. A new application gets the same crystal and a
 new inlay; it does not get a new shape, a rotation, an outline variant or a different
 gradient direction.
 
@@ -100,8 +100,8 @@ In the window the mark is one square in the header, `theme::MARK` (26 points) fr
 
 | Asset | Digital | Print |
 |---|---:|---:|
-| Bare mark (`vn-finance.svg`, `vn-finance-white.svg`) | 32 px | 12 mm |
-| Application tile (`vn-finance-app-*`) | 16 px | 6 mm |
+| Bare mark (`accounting.svg`, `accounting-white.svg`) | 32 px | 12 mm |
+| Application tile (`accounting-app-*`) | 16 px | 6 mm |
 
 Ranger's bare mark is allowed down to 24 px. This one is not, and the reason is the
 colour rather than the geometry: a dark inlay under dark linework loses its hue sooner
@@ -114,11 +114,11 @@ down to 16 px.
 
 | Family | For |
 |---|---|
-| `vn-finance.svg`, `vn-finance-<size>.png` | Light backgrounds. Ink linework, cobalt inlay, transparent elsewhere. |
-| `vn-finance-white.svg`, `vn-finance-white-<size>.png` | Dark backgrounds. White linework, cobalt inlay, transparent elsewhere. |
-| `vn-finance-app.svg`, `vn-finance-app-<size>.png` | An application icon: the mark on the suite's ink tile, with white ridges. |
-| `vn-finance-app.rgba` | 64×64 unmultiplied RGBA of the tile, for packaging, a store listing or a shortcut. |
-| `vn-finance-white.rgba` | 64×64 unmultiplied RGBA of the bare white mark, for the tray icon. |
+| `accounting.svg`, `accounting-<size>.png` | Light backgrounds. Ink linework, cobalt inlay, transparent elsewhere. |
+| `accounting-white.svg`, `accounting-white-<size>.png` | Dark backgrounds. White linework, cobalt inlay, transparent elsewhere. |
+| `accounting-app.svg`, `accounting-app-<size>.png` | An application icon: the mark on the suite's ink tile, with white ridges. |
+| `accounting-app.rgba` | 64×64 unmultiplied RGBA of the tile, for packaging, a store listing or a shortcut. |
+| `accounting-white.rgba` | 64×64 unmultiplied RGBA of the bare white mark, for the tray icon. |
 
 If a target takes raw bytes rather than a file, it gets one of the two `.rgba` files and
 not a PNG decoder: both are 16,384 bytes, exactly the three fields `egui::IconData` takes.
@@ -139,8 +139,8 @@ The tile is ink, not cobalt. An icon has to hold its own against whatever is beh
 a bare cobalt glyph sinks into a dark taskbar and a bare white one disappears on a light
 one, whereas an ink tile with a white crystal and a cobalt inlay reads on both.
 
-**Where vn-finance itself uses which.** The application tile is the window icon
-(`apps/vnfin/src/main.rs`) and the mark in the header (`crates/ui/src/brand.rs`), from one
+**Where accounting itself uses which.** The application tile is the window icon
+(`apps/accounting/src/main.rs`) and the mark in the header (`crates/ui/src/brand.rs`), from one
 constant — `brand::TILE` — so the title bar and the window cannot disagree, and the
 interface does not swap artwork when the theme changes. Nothing in this application uses
 the bare mark: there is no tray icon yet, and a bare cobalt crystal at the window's only
@@ -174,13 +174,13 @@ Font License 1.1), set the name in title case, and keep the same clear space aro
 lockup. Do not draw a custom wordmark in the crystal's style: the crystal is the mark,
 and the name is the name.
 
-The window's header is the exception that proves it: it sets `vn-finance` in the
+The window's header is the exception that proves it: it sets `accounting` in the
 interface's own type at `theme::PAGE_TITLE`, because there it is a title, not a logo.
 
 ## Accessibility
 
 - The mark is decorative when the name is beside it; give the image an empty `alt` in
-  that case. When it stands alone, `alt="vn-finance"`.
+  that case. When it stands alone, `alt="accounting"`.
 - Colour is never the only signal. The inlay identifies the application; it does not
   report a state.
 - The contrast pairs in the table above are the only ones approved for text.
@@ -194,9 +194,9 @@ The SVGs are the source of truth. To regenerate:
    rasteriser) onto a transparent canvas.
 2. For the application tile, keep the ink rounded square; only the corners are
    transparent.
-3. Decode `vn-finance-app-64.png` to unmultiplied RGBA and write the 16,384 raw bytes to
-   `vn-finance-app.rgba`; decode `vn-finance-white-64.png` the same way to
-   `vn-finance-white.rgba`.
+3. Decode `accounting-app-64.png` to unmultiplied RGBA and write the 16,384 raw bytes to
+   `accounting-app.rgba`; decode `accounting-white-64.png` the same way to
+   `accounting-white.rgba`.
 4. Regenerate `contact-sheet.png` from the rendered set.
 5. Regenerate `MANIFEST.toml` so every digest matches the files that shipped.
 

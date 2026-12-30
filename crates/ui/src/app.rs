@@ -10,14 +10,14 @@
 //! `vn_shell::chrome::Chrome`; this file keeps the window's own state, the page it
 //! resolves to, its forms, and the one write path every page goes through.
 
+use accounting_core::profile::ProblemLevel;
+use accounting_store::model::DashboardModel;
+use accounting_store::risk::RiskLevel;
 use vn_core::notice::Notice;
 use vn_shell::chrome::{Chrome, ShellEvent, View};
 use vn_shell::meta::AppMeta;
 use vn_shell::prefs::WindowPrefs;
 use vn_ui::screen::Screen;
-use vnf_core::profile::ProblemLevel;
-use vnf_store::model::DashboardModel;
-use vnf_store::risk::RiskLevel;
 
 use vn_ui::icons::Icon;
 
@@ -245,7 +245,7 @@ pub struct App {
 fn meta() -> AppMeta {
     AppMeta {
         brand: brand::BRAND,
-        app_id: "vn-finance",
+        app_id: "accounting",
         version: env!("CARGO_PKG_VERSION"),
     }
 }
@@ -311,7 +311,7 @@ impl App {
     /// lends the window: egui's style is per context, and a test that drew the window on
     /// a context still wearing the default style would be measuring a different product.
     #[must_use]
-    pub fn theme(&self) -> vnf_store::settings::Theme {
+    pub fn theme(&self) -> accounting_store::settings::Theme {
         self.model
             .as_ref()
             .map(|model| model.settings.theme)
@@ -393,10 +393,10 @@ impl App {
                 return;
             }
         };
-        let now = vnf_store::now_iso8601();
+        let now = accounting_store::now_iso8601();
         let document_file = match self.session.vault().add_document(
             source,
-            vnf_store::documents::DocumentMeta {
+            accounting_store::documents::DocumentMeta {
                 kind: Some("fatura"),
                 obligation_id: None,
                 invoice_id: None,
@@ -409,8 +409,8 @@ impl App {
                 None
             }
         };
-        let pdf = vnf_core::pdf::extract_pdf_text(&bytes);
-        let draft = vnf_core::receipt::parse_receipt(&pdf);
+        let pdf = accounting_core::pdf::extract_pdf_text(&bytes);
+        let draft = accounting_core::receipt::parse_receipt(&pdf);
         let mut form = receipt_form::Form::starting();
         form.read(draft, document_file);
         self.receipt = form;
@@ -418,7 +418,7 @@ impl App {
     }
 
     /// Register what the form confirmed.
-    fn save_receipt(&mut self, confirmation: &vnf_core::receipt::ReceiptConfirmation) {
+    fn save_receipt(&mut self, confirmation: &accounting_core::receipt::ReceiptConfirmation) {
         let Some(model) = self.model.as_ref() else {
             return;
         };
@@ -427,23 +427,24 @@ impl App {
                 vec!["Falta o perfil ou o documento lido: não há fatura para registar.".to_owned()];
             return;
         };
-        let now = vnf_store::now_iso8601();
+        let now = accounting_store::now_iso8601();
         let count = model.invoices.len() + 1;
-        let result = vnf_core::receipt::invoice_from_receipt(&vnf_core::receipt::ReceiptInvoiceInput {
-            draft,
-            pack: &self.session.pack().pack,
-            profile,
-            confirmed: confirmation,
-            id: format!(
-                "inv_{count}_{}",
-                now.chars()
-                    .filter(char::is_ascii_digit)
-                    .take(14)
-                    .collect::<String>()
-            ),
-            document_file: self.receipt.document_file.clone(),
-            fallback_number: format!("S/N {count}"),
-        });
+        let result =
+            accounting_core::receipt::invoice_from_receipt(&accounting_core::receipt::ReceiptInvoiceInput {
+                draft,
+                pack: &self.session.pack().pack,
+                profile,
+                confirmed: confirmation,
+                id: format!(
+                    "inv_{count}_{}",
+                    now.chars()
+                        .filter(char::is_ascii_digit)
+                        .take(14)
+                        .collect::<String>()
+                ),
+                document_file: self.receipt.document_file.clone(),
+                fallback_number: format!("S/N {count}"),
+            });
         self.receipt.warnings = result.warnings.clone();
         if result.invoice.is_none() {
             self.receipt.problems = result.problems.clone();
@@ -500,9 +501,9 @@ impl App {
             .filter(|instance| {
                 !matches!(
                     instance.status,
-                    vnf_core::types::InstanceStatus::Done
-                        | vnf_core::types::InstanceStatus::Untracked
-                        | vnf_core::types::InstanceStatus::NotApplicable
+                    accounting_core::types::InstanceStatus::Done
+                        | accounting_core::types::InstanceStatus::Untracked
+                        | accounting_core::types::InstanceStatus::NotApplicable
                 )
             })
             .count();
@@ -524,8 +525,8 @@ impl App {
                         !instance.documents_to_keep.is_empty()
                             && matches!(
                                 instance.status,
-                                vnf_core::types::InstanceStatus::Overdue
-                                    | vnf_core::types::InstanceStatus::DueSoon
+                                accounting_core::types::InstanceStatus::Overdue
+                                    | accounting_core::types::InstanceStatus::DueSoon
                             )
                     })
                     .count(),
@@ -623,7 +624,7 @@ impl App {
                 rule_id,
                 due_date,
             } => {
-                let now = vnf_store::now_iso8601();
+                let now = accounting_store::now_iso8601();
                 match self
                     .session
                     .vault()
@@ -644,10 +645,11 @@ impl App {
                 coefficient_bp,
             } => {
                 let current = self.session.vault().load_profile().ok().flatten();
-                match vnf_core::profile::build_profile(&draft, current.as_ref(), Some(coefficient_bp)) {
+                match accounting_core::profile::build_profile(&draft, current.as_ref(), Some(coefficient_bp))
+                {
                     Ok(profile) => {
-                        let problems = vnf_core::profile::validate_profile(&profile, &self.today);
-                        let errors: Vec<&vnf_core::profile::ProfileProblem> = problems
+                        let problems = accounting_core::profile::validate_profile(&profile, &self.today);
+                        let errors: Vec<&accounting_core::profile::ProfileProblem> = problems
                             .iter()
                             .filter(|problem| problem.level == ProblemLevel::Error)
                             .collect();
@@ -685,7 +687,7 @@ impl App {
                 match self
                     .session
                     .vault()
-                    .save_settings(&vnf_store::Settings { theme: chosen })
+                    .save_settings(&accounting_store::Settings { theme: chosen })
                 {
                     Ok(()) => {
                         self.reload();
@@ -778,9 +780,9 @@ impl App {
                 ShellEvent::SetScreen(page) => self.page = page,
                 ShellEvent::SetDark(dark) => {
                     let theme = if dark {
-                        vnf_store::settings::Theme::Dark
+                        accounting_store::settings::Theme::Dark
                     } else {
-                        vnf_store::settings::Theme::Light
+                        accounting_store::settings::Theme::Light
                     };
                     self.perform(pages::Action::SetTheme(theme));
                 }
@@ -907,7 +909,7 @@ impl Failure {
                 ui.set_max_width(880.0);
                 widgets::section(
                     ui,
-                    "vn-finance",
+                    "accounting",
                     Some(&self.today),
                     Some("Esta janela não conseguiu abrir o teu cofre."),
                 );
@@ -923,8 +925,11 @@ impl Failure {
                 ui.add_space(14.0);
                 widgets::footnote(
                     ui,
-                    "Nada foi alterado. Fecha a outra janela do vn-finance, ou move o cofre para \
-                     fora do repositório da aplicação, e abre esta de novo.",
+                    "Nada foi alterado. Confirma que tens permissão para escrever na pasta do \
+                     cofre e fecha outra janela do accounting que o tenha aberto. Podes escolher \
+                     outra pasta com `accounting --vault <pasta>` ou ACCOUNTING_DATA_DIR. Se \
+                     abriste isto a partir de um terminal restrito, abre o accounting a partir \
+                     do Explorador.",
                 );
             });
     }

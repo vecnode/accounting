@@ -1,8 +1,8 @@
 //! The repository's build harness.
 //!
-//! `cargo xtask ci` is exactly what CI runs, so a contributor and the runner
-//! cannot disagree about what "checked" means. Beyond formatting, lints and tests
-//! it enforces the two promises a compiler cannot check:
+//! `cargo xtask ci` is the local gate. GitHub Actions currently only zips the
+//! repository, so this is where "checked" is actually decided. Beyond formatting,
+//! lints and tests it enforces the two promises a compiler cannot check:
 //!
 //! - **the shipped application has no socket.** No source file under `crates/` or
 //!   `apps/` mentions a networking API, and no crate in `Cargo.lock` is one that
@@ -92,7 +92,7 @@ fn main() -> ExitCode {
     }
 }
 
-/// Everything CI runs, in the order a contributor wants to see a failure.
+/// Everything the local gate runs, in the order a contributor wants to see a failure.
 fn ci() -> Result<(), String> {
     run("cargo", &["fmt", "--all", "--check"])?;
     lint()?;
@@ -137,7 +137,7 @@ fn run(program: &str, arguments: &[&str]) -> Result<(), String> {
 /// `cargo xtask rules <scaffold|diff>`: next year's pack, and what changed.
 ///
 /// Both are bookkeeping a person would otherwise do by hand and with no record. The
-/// domain owns the two answers — [`vnf_core::rollover`] — so this parses arguments,
+/// domain owns the two answers — [`accounting_core::rollover`] — so this parses arguments,
 /// reads and writes files, and prints what it did; the rules about *which* dates carry
 /// forward live in one place with tests around them.
 fn rules(arguments: impl Iterator<Item = String>) -> Result<(), String> {
@@ -170,7 +170,7 @@ fn pack_file(argument: &str) -> PathBuf {
 /// lives under `assets/`, so a checkout and an installed copy do not have to agree on
 /// where things sit, only on what the pack says.
 fn repo_pack_dir() -> PathBuf {
-    // `rules` is `vnf_store::pack::PACK_DIR`, the folder the *release* ships beside the
+    // `rules` is `accounting_store::pack::PACK_DIR`, the folder the *release* ships beside the
     // binary; `xtask` does not link the store, and a path is not worth the dependency.
     PathBuf::from("assets").join("rules")
 }
@@ -245,7 +245,7 @@ fn rules_scaffold(arguments: &[String]) -> Result<(), String> {
         .map_err(|error| format!("could not read {}: {error}", source.display()))?;
     let raw: serde_json::Value =
         serde_json::from_str(&text).map_err(|error| format!("{} is not JSON: {error}", source.display()))?;
-    let next = vnf_core::rollover::scaffold(&raw, to, &on)
+    let next = accounting_core::rollover::scaffold(&raw, to, &on)
         .map_err(|error| format!("the pack could not be scaffolded: {error}"))?;
 
     let rendered = serde_json::to_string_pretty(&next)
@@ -253,7 +253,7 @@ fn rules_scaffold(arguments: &[String]) -> Result<(), String> {
     let rendered = format!("{rendered}\n");
     // Validate before writing: the file this command produces has to be one the
     // application would load, not one a person discovers at the next gate.
-    let loaded = vnf_core::rules::load_rule_pack(&rendered, &target.display().to_string())
+    let loaded = accounting_core::rules::load_rule_pack(&rendered, &target.display().to_string())
         .map_err(|error| format!("the scaffolded pack does not validate:\n{error}"))?;
 
     std::fs::write(&target, &rendered)
@@ -285,18 +285,18 @@ fn rules_diff(arguments: &[String]) -> Result<(), String> {
     };
     let from_path = pack_file(from_argument);
     let to_path = pack_file(to_argument);
-    let from = vnf_core::rules::load_file(&from_path)
+    let from = accounting_core::rules::load_file(&from_path)
         .map_err(|error| format!("could not load {}: {error}", from_path.display()))?;
-    let to = vnf_core::rules::load_file(&to_path)
+    let to = accounting_core::rules::load_file(&to_path)
         .map_err(|error| format!("could not load {}: {error}", to_path.display()))?;
 
-    let report = vnf_core::rollover::diff(&from.pack, &to.pack);
+    let report = accounting_core::rollover::diff(&from.pack, &to.pack);
     print_diff(&report);
     Ok(())
 }
 
 /// The diff, as a reviewer reads it.
-fn print_diff(report: &vnf_core::rollover::PackDiff) {
+fn print_diff(report: &accounting_core::rollover::PackDiff) {
     println!(
         "{} {} → {} {}",
         report.from_year, report.from_version, report.to_year, report.to_version
@@ -349,8 +349,8 @@ fn print_diff(report: &vnf_core::rollover::PackDiff) {
                 format!(
                     "~ {}: {} → {}",
                     change.id,
-                    vnf_core::rollover::verification_label(change.from),
-                    vnf_core::rollover::verification_label(change.to)
+                    accounting_core::rollover::verification_label(change.from),
+                    accounting_core::rollover::verification_label(change.to)
                 )
             })
             .collect(),
@@ -500,7 +500,7 @@ fn notices_text() -> Result<String, String> {
     let mut text = String::new();
     text.push_str(
         "# Third-party notices\n\n\
-         vn-finance is distributed under the GNU Affero General Public License, version 3\n\
+         accounting is distributed under the GNU Affero General Public License, version 3\n\
          only (see `LICENSE`). It is built from the crates below, each under its own\n\
          licence; this file is generated from `cargo metadata` by `cargo xtask notices`, and\n\
          `cargo xtask ci` fails if it has drifted.\n\n\

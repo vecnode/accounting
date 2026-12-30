@@ -4,11 +4,11 @@
 //! then says where the declaration is in the agenda, because a figure without its
 //! deadline is half a fact.
 
+use accounting_core::dates::days_between;
+use accounting_core::money::{format_bp_as_percent, format_eur};
+use accounting_core::types::{InstanceStatus, IvaRegime, ObligationInstance};
+use accounting_store::model::DashboardModel;
 use egui::Ui;
-use vnf_core::dates::days_between;
-use vnf_core::money::{format_bp_as_percent, format_eur};
-use vnf_core::types::{InstanceStatus, IvaRegime, ObligationInstance};
-use vnf_store::model::DashboardModel;
 
 use crate::pages::Action;
 use crate::pages::painel::current_quarter;
@@ -179,7 +179,7 @@ fn closest_to<'a>(today: &str, mut declarations: Vec<&'a ObligationInstance>) ->
 #[cfg(test)]
 mod tests {
     use super::*;
-    use vnf_core::types::{Authority, DueDateSource, ObligationKind, Verification};
+    use accounting_core::types::{Authority, DueDateSource, ObligationKind, Verification};
 
     fn declaration(due_date: &str) -> ObligationInstance {
         ObligationInstance {
