@@ -1310,3 +1310,45 @@ fn a_document_issued_by_somebody_else_is_refused_by_the_window() -> Result<(), P
 fn model_of(session: &Session) -> Result<DashboardModel, Problem> {
     Ok(session.reload(TODAY, 2026)?)
 }
+
+#[test]
+fn the_receipt_confirmation_keeps_its_controls_inside_a_short_window() -> Result<(), Problem> {
+    use accounting_ui::pages::Action;
+
+    let dir = tempfile::tempdir()?;
+    seeded(dir.path())?;
+    let document = dir.path().join("fatura.pdf");
+    std::fs::write(&document, golden_pdf(0)?)?;
+    let mut app = app_for(dir.path())?;
+    app.go(Page::Recibos);
+
+    let shortest = egui::vec2(920.0, 740.0);
+    app.perform(Action::OpenReceipt);
+    let texts = painted_text_at(&mut app, shortest);
+    let open = texts
+        .iter()
+        .find(|(text, _)| text == "Ler o documento")
+        .ok_or("the file chooser lost its read button")?;
+    assert!(
+        open.1.max.y < shortest.y - 4.0,
+        "the read button is cut off in the shortest window: {:?}",
+        open.1
+    );
+
+    app.perform(Action::ParseReceipt {
+        path: document.display().to_string(),
+    });
+    for size in [egui::vec2(1400.0, 900.0), shortest] {
+        let texts = painted_text_at(&mut app, size);
+        let booking = texts
+            .iter()
+            .find(|(text, _)| text == "Registar no livro")
+            .ok_or("the confirmation lost its booking button")?;
+        assert!(
+            booking.1.max.y < size.y - 4.0,
+            "the booking button is cut off at {size:?}: {:?}",
+            booking.1
+        );
+    }
+    Ok(())
+}

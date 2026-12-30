@@ -7,7 +7,7 @@ vn-launcher's; the colour inside is finance's.
 
 The suite keeps one mark and changes one thing per application: the **inlay**, the colour
 that fills the facets. vn-launcher leaves it empty, vn-ranger fills it with ember,
-accounting fills it with cobalt.
+accounting fills it with crimson.
 
 This file is the quick guide. [`BRAND.md`](BRAND.md) is the design record —
 construction, clear space, minimum sizes, contrast and usage rules. [`MANIFEST.toml`](MANIFEST.toml)
@@ -28,36 +28,37 @@ meeting cleanly instead of crossing. The inlay is a single hexagon fill under th
 linework, so the ridges stay crisp and the facets read as one crystal rather than six
 coloured tiles.
 
-## The cobalt
+## The crimson
+
+The inlay is a vertical gradient in two red ranges, so the ridge can be a second red
+instead of white and the facets stay legible at the smallest sizes.
 
 | Token | Value | Use |
 |---|---|---|
-| Cobalt highlight | `#7BA2FF` | Top of the inlay gradient |
-| Cobalt | `#1D4ED8` | The window's accent; the suite colour for this application |
-| Cobalt deep | `#16339E` | Bottom of the inlay gradient |
-| Ink | `#0B0D10` | Linework on light backgrounds; the application tile |
-| Paper | `#FFFFFF` | Linework on dark backgrounds |
+| Red highlight | `#F87171` | Top of the light-background gradient |
+| Red bright | `#EF4444` | 55% stop, light backgrounds |
+| Red deep | `#DC2626` | Base, light backgrounds |
+| Crimson | `#B91C1C` | Top of the dark/app gradient; the light-theme accent |
+| Crimson mid | `#991B1B` | 55% stop, dark backgrounds and the tile |
+| Crimson deep | `#7F1D1D` | Base, dark backgrounds and the tile |
+| Ridge on light | `#450A0A` | Linework on light backgrounds |
+| Ridge on dark | `#FCA5A5` | Linework on dark backgrounds and the application tile |
+| Ink | `#0B0D10` | The application tile |
 | Muted | `#9AA1AC` | Secondary text on ink, never the mark |
 
-The gradient is vertical, `#7BA2FF → #1D4ED8` at 55% `→ #16339E`, so the crown catches
-the light and the base sits deeper.
-
-Cobalt is not a colour invented for a picture: the middle stop is the accent the window
-already draws with (`theme::accent` in `crates/ui/src/theme.rs`), and the highlight is
-that file's dark-mode accent. The mark and the interface are the same blue by
-construction, so they cannot drift apart.
-
-White on cobalt is 6.70:1 and is the pair used for small text — the opposite of ranger,
-where the colour is bright enough that ink has to carry the label. Cobalt on ink is
-2.90:1 and is never text. [`BRAND.md`](BRAND.md) has the full table.
+Red is not a colour invented for a picture: it comes from the suite's `CRIMSON` accent
+family, which is the window's own accent (`theme::accent`: `#B91C1C` light,
+`#F87171` dark). Every ridge stop clears 3:1 against the inlay it crosses — the tile's
+light-red ridge is 3.41:1 at the top of the gradient and 10.25:1 against the ink tile.
+White on crimson is 6.47:1 for text. [`BRAND.md`](BRAND.md) has the full table.
 
 ## Which file to use
 
 | Family | For |
 |---|---|
-| `accounting.svg`, `accounting-<size>.png` | Light backgrounds. Ink linework, cobalt inlay, transparent elsewhere. |
-| `accounting-white.svg`, `accounting-white-<size>.png` | Dark backgrounds. White linework, cobalt inlay, transparent elsewhere. |
-| `accounting-app.svg`, `accounting-app-<size>.png` | An application icon: the mark on the suite's ink tile, with white ridges. |
+| `accounting.svg`, `accounting-<size>.png` | Light backgrounds. Deep-red linework, red inlay, transparent elsewhere. |
+| `accounting-white.svg`, `accounting-white-<size>.png` | Dark backgrounds. Light-red linework, crimson inlay, transparent elsewhere. |
+| `accounting-app.svg`, `accounting-app-<size>.png` | An application icon: the mark on the suite's ink tile, with light-red ridges. |
 | `accounting-app.rgba` | 64×64 unmultiplied RGBA for `egui::IconData`, embedded with `include_bytes!`. |
 
 ## Sizes
@@ -74,14 +75,14 @@ a 2.9-unit stroke into a grey smear.
 
 ## Below about 32 pixels
 
-The faceting costs legibility as the size drops, and cobalt costs one step more than
-ember does: a dark inlay under dark linework loses its hue before a bright one does. At
-24 pixels the bare mark is a dark hexagonal blob with a hint of blue in it, which is
-about as much as any six-line mark can say at that size.
+The faceting costs legibility as the size drops. The bare mark starts at **32 px**,
+where the thin strokes still resolve. At 24 pixels it is a dark hexagonal shape with a
+hint of red, which is about as much as any six-line mark can say at that size.
 
 Where a small icon has to be recognisable, use `accounting-app-16.png`: the ink tile
-gives the eye a solid silhouette to hold on to, and the cobalt gives it a colour to find.
-The bare mark is specified from **32 px** up; the tile from 16 px.
+gives the eye a solid silhouette to hold on to, the light-red ridges separate the
+facets, and the crimson inlay gives it a colour to find. The bare mark is specified
+from **32 px** up; the tile from 16 px.
 
 ## The application icon
 
@@ -93,10 +94,10 @@ on both costs the application no image decoder.
 
 The application tile is 1024 × 1024 with a **308 px** corner radius; the crystal is
 scaled **22.73×** and translated **239.25 px** so its visible bounds are about
-468 × 486 px, centred. The tile is the suite's ink, not the cobalt. An icon has to hold
-its own against whatever is behind it: a bare cobalt glyph sinks into a dark taskbar and
-a bare white one disappears on a light taskbar, whereas an ink tile with a white crystal
-and a cobalt inlay reads on both.
+468 × 486 px, centred. The tile is the suite's ink, not crimson. An icon has to hold
+its own against whatever is behind it: a bare crimson glyph sinks into a dark taskbar
+and a light-red one disappears on a light taskbar, whereas an ink tile with a light-red
+crystal and a crimson inlay reads on both.
 
 ## The suite rule
 
@@ -109,7 +110,7 @@ variant or a gradient in a different direction.
 |---|---|
 | vn-launcher | none |
 | vn-ranger | ember `#F26A21` |
-| accounting | cobalt `#1D4ED8` |
+| accounting | crimson `#B91C1C` → `#7F1D1D` |
 
 ## Regenerating
 
