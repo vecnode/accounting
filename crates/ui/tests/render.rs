@@ -475,8 +475,8 @@ fn the_top_bar_is_the_title_the_version_and_the_actions() -> Result<(), Problem>
     };
     let scan = x_of("Scan").ok_or("the top bar lost its Scan button")?;
     let perfil = x_of("Perfil").ok_or("the top bar lost its Profile button")?;
-    let theme = x_of("light")
-        .or_else(|| x_of("dark"))
+    let theme = x_of("Light")
+        .or_else(|| x_of("Dark"))
         .ok_or("the theme switch is missing")?;
     assert!(
         scan < perfil && perfil < theme,
